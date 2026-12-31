@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AXIOM ZERO — Municipal Grievance Management System</title>
+  <script src="/static/tailwind.js"></script>
+  <style>
+    :root {
+      --navy: #0f1f30;
+      --navy-mid: #162b42;
+      --emerald: #1f6b56;
+      --emerald-bright: #1f7a5c;
+      --emerald-soft: #e6f4ee;
+      --canvas: #eef3f7;
+      --card: #ffffff;
+      --border: #dce5ee;
+      --ink: #0f1f30;
+      --muted: #5f7185;
+      --amber: #c26d09;
+      --amber-soft: #fef3dc;
+      --red: #b42318;
+      --red-soft: #fde8e8;
+    }
+    html, body {
+      font-family: system-ui, 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 900px 520px at 14% 12%, rgba(214, 229, 245, 0.72), transparent 70%),
+        radial-gradient(ellipse 700px 440px at 88% 8%, rgba(219, 238, 230, 0.52), transparent 68%),
+        linear-gradient(180deg, #eef3f7 0%, #f4f7fa 58%, #eef2f6 100%);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .civic-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px -18px rgba(15, 31, 48, 0.16), 0 1px 2px rgba(15, 31, 48, 0.04);
+    }
+    .glass-tile {
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 16px -8px rgba(15, 31, 48, 0.12);
+    }
+    .btn-tap { transition: transform 0.14s ease, box-shadow 0.15s ease, background 0.15s ease; }
+    .btn-tap:active { transform: scale(0.98); }
+    .bar-fill { transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    .fade-in { animation: fadeIn 0.28s ease-out both; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-scrim {
+      background: rgba(15, 31, 48, 0.38);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-[#1f7a5c]/20">
+
+  <!-- Deep Navy Header -->
+  <header class="bg-[#0f1f30] text-white sticky top-0 z-30 border-b border-white/10">
+    <div class="max-w-[1220px] mx-auto px-5 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4 min-w-0">
+        <a href="/" class="flex items-center gap-2.5 shrink-0">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M16 3L29 27H22.5L16 14.5L9.5 27H3L16 3Z" fill="#ffffff"/>
+            <path d="M16 19L20.5 27H11.5L16 19Z" fill="#34d399"/>
+          </svg>
+          <div class="leading-none">
+            <div class="text-[13px] font-bold tracking-[0.08em]">AXIOM</div>
+            <div class="text-[13px] font-bold tracking-[0.08em] text-slate-300 mt-0.5">ZERO</div>
+          </div>
+        </a>
+        <div class="h-6 w-px bg-white/15 hidden sm:block"></div>
+        <div class="text-[14px] font-medium text-slate-100 truncate hidden sm:block">Municipal Grievance Management System</div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <select id="langHint" onchange="applyLanguagePlaceholder()" aria-label="Preferred language"
+          class="bg-white/5 hover:bg-white/10 border border-white/15 rounded-lg px-2.5 py-1.5 text-[12px] text-slate-100 focus:outline-none">
+          <option value="en" class="text-slate-900">English</option>
+          <option value="mr" class="text-slate-900">मराठी</option>
+          <option value="hi" class="text-slate-900">हिन्दी</option>
+          <option value="mixed" class="text-slate-900">Minglish</option>
+        </select>
+        <div class="h-5 w-px bg-white/15 hidden sm:block"></div>
+        <a href="/console" class="btn-tap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-white/25 bg-white/5 hover:bg-white/15 text-[12px] font-medium text-white">
+          <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 9-7 9s-7-4-7-9V7l7-4z"/></svg>
+          <span>Officer Portal</span>
+        </a>
+        <button onclick="document.getElementById('helpModal').classList.remove('hidden')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[12px] text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="hidden sm:inline">Help</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1220px] w-full mx-auto px-5 pt-8 pb-10 space-y-6">
+
+    <!-- HERO SECTION -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+
+      <!-- Left: Civic Headline + Feature Tiles + Subtle Vector Skyline -->
+      <div class="lg:col-span-5 relative pt-2 pb-1 space-y-6">
+        <div class="space-y-3">
+          <h1 class="text-[42px] sm:text-[48px] font-extrabold tracking-[-0.03em] leading-[1.05] text-[#0f1f30]">
+            Your Voice.<br/>
+            <span class="text-[#1f6b56]">Our Priority.</span>
+          </h1>
+          <p class="text-[16px] text-[#33465a] max-w-sm leading-relaxed">
+            Submit your grievance easily, and help us build a better city together.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-md relative z-10">
+          <div class="glass-tile rounded-xl px-2 py-3 text-center space-y-1.5">
+            <svg class="w-5 h-5 mx-auto text-[#0f1f30]" fill="currentColor" viewBox="0 0 20 20"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/></svg>
+            <div class="text-[11px] font-semibold text-[#1e3145] leading-tight">Quick<br/>Submission</div>
+          </div>
+          <div class="glass-tile rounded-xl px-2 py-3 text-center space-y-1.5">
+            <svg class="w-5 h-5 mx-auto text-[#0f1f30]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3"/></svg>
+            <div class="text-[11px] font-semibold text-[#1e3145] leading-tight">Smart<br/>Classification</div>
+          </div>
+          <div class="glass-tile rounded-xl px-2 py-3 text-center space-y-1.5">
+            <svg class="w-5 h-5 mx-auto text-[#0f1f30]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zm3.707 6.763a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            <div class="text-[11px] font-semibold text-[#1e3145] leading-tight">Safe &amp;<br/>Protected</div>
+          </div>
+          <div class="glass-tile rounded-xl px-2 py-3 text-center space-y-1.5">
+            <svg class="w-5 h-5 mx-auto text-[#0f1f30]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+            <div class="text-[11px] font-semibold text-[#1e3145] leading-tight">Track Your<br/>Complaint</div>
+          </div>
+        </div>
+
+        <!-- Subtle Inline Municipal Building Silhouette -->
+        <div class="pt-1 select-none pointer-events-none opacity-80 hidden sm:block">
+          <svg viewBox="0 0 460 118" fill="none" class="w-full max-w-[430px]" aria-hidden="true">
+            <ellipse cx="230" cy="112" rx="220" ry="6" fill="#c7d6e4" opacity="0.5"/>
+            <path d="M52 108V70h26v38M86 108V58h16l10-12 10 12h16v50M152 108V72h28v36M280 108V72h28v36M322 108V58h16l10-12 10 12h16v50M382 108V70h26v38" fill="#d3e0ec" stroke="#b6c8da" stroke-width="1.2"/>
+            <path d="M180 108V60h100v48H180z" fill="#e1eaf3" stroke="#9fb5cb" stroke-width="1.3"/>
+            <path d="M196 60c0-20 15-34 34-34s34 14 34 34" fill="#d3e0ec" stroke="#9fb5cb" stroke-width="1.3"/>
+            <path d="M214 60c0-17 7-31 16-34 9 3 16 17 16 34" stroke="#b2c5d8" stroke-width="1"/>
+            <rect x="227" y="13" width="6" height="13" fill="#b6c8da"/>
+            <circle cx="230" cy="11" r="3" fill="#9fb5cb"/>
+            <path d="M192 60h76M180 73h100" stroke="#9fb5cb" stroke-width="1.3"/>
+            <g fill="#a9bfd4">
+              <rect x="193" y="80" width="9" height="16" rx="4.5"/><rect x="210" y="80" width="9" height="16" rx="4.5"/>
+              <rect x="226" y="79" width="10" height="29" rx="5"/><rect x="242" y="80" width="9" height="16" rx="4.5"/>
+              <rect x="259" y="80" width="9" height="16" rx="4.5"/>
+              <rect x="100" y="68" width="7" height="14" rx="3"/><rect x="115" y="68" width="7" height="14" rx="3"/>
+              <rect x="338" y="68" width="7" height="14" rx="3"/><rect x="353" y="68" width="7" height="14" rx="3"/>
+            </g>
+            <g fill="#9ab9a8" opacity="0.72">
+              <circle cx="26" cy="90" r="16"/><circle cx="44" cy="96" r="12"/><circle cx="418" cy="94" r="14"/><circle cx="436" cy="88" r="16"/>
+            </g>
+            <path d="M10 108h440" stroke="#9fb5cb" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Right: Submit a Complaint Card -->
+      <div class="lg:col-span-7 civic-card p-6 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-full bg-[#e6f4ee] border border-[#1f6b56]/15 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-[#1f6b56]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-[20px] font-bold tracking-[-0.02em] text-[#0f1f30]">Submit a Complaint</h2>
+              <p class="text-[12.5px] text-[#5f7185] mt-0.5">Describe your issue in your preferred language (Marathi, Hindi, Minglish or English).</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e6f4ee] text-[#1f6b56] text-[11px] font-semibold border border-[#1f6b56]/15">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#1f7a5c]"></span>
+            PII Screened
+          </span>
+        </div>
+
+        <div class="relative">
+          <textarea id="complaintInput" rows="4" maxlength="1000" oninput="updateCharCount()"
+            placeholder="e.g. Street light not working on MG Road..."
+            class="w-full rounded-xl bg-[#fbfcfd] border border-[#cfdbe7] px-4 py-3.5 pb-7 text-[14px] text-[#0f1f30] placeholder-[#8b9cb0] focus:outline-none focus:bg-white focus:border-[#1f6b56] focus:ring-4 focus:ring-[#1f6b56]/10 transition"></textarea>
+          <span id="charCount" class="tabular absolute right-3.5 bottom-2.5 text-[11px] text-[#7a8da1]">0 / 1000</span>
+        </div>
+
+        <!-- Voice Buttons + Intake Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btnRecord" onclick="toggleVoiceRecord()"
+              class="btn-tap inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#9db0c3] hover:border-[#0f1f30] text-[13px] font-medium text-[#0f1f30] disabled:opacity-50">
+              <svg class="w-4 h-4 text-[#0f1f30]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"/></svg>
+              <span id="btnRecordLabel">Record Voice</span>
+            </button>
+            <div class="h-5 w-px bg-[#dce5ee] hidden sm:block"></div>
+            <button onclick="document.getElementById('audioUpload').click()"
+              class="btn-tap inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#9db0c3] hover:border-[#0f1f30] text-[13px] font-medium text-[#0f1f30]">
+              <svg class="w-4 h-4 text-[#0f1f30]" fill="currentColor" viewBox="0 0 20 20"><path d="M5.5 16a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.977A4.5 4.5 0 1113.5 16h-8z"/></svg>
+              <span>Upload Audio</span>
+            </button>
+            <input type="file" id="audioUpload" accept="audio/*" class="hidden" onchange="uploadAudioFile(event)" />
+            <div class="h-5 w-px bg-[#dce5ee] hidden sm:block"></div>
+            <a href="/call"
+              class="btn-tap inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#9db0c3] hover:border-[#1f6b56] hover:text-[#1f6b56] text-[13px] font-medium text-[#0f1f30] transition">
+              <svg class="w-4 h-4 text-[#1f6b56]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+              <span>Call Vaani</span>
+            </a>
+          </div>
+
+          <label class="hidden inline-flex items-center gap-2 text-[12px] text-[#5f7185] cursor-pointer select-none" title="Keep checked for Marathi, Hindi, or Minglish translation">
+            <input type="checkbox" id="useIntake" checked class="accent-[#1f6b56] w-3.5 h-3.5 rounded" />
+            <span>Multilingual Intake</span>
+          </label>
+        </div>
+
+        <!-- Submit CTA -->
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
+          <div class="flex items-center gap-2.5 ml-auto">
+            <span id="liveTimer" class="hidden text-[12px] font-mono tabular text-[#5f7185]">0 ms</span>
+            <button id="btnParse" onclick="runIntake()"
+              class="btn-tap inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#1f6b56] hover:bg-[#195947] text-white text-[13.5px] font-semibold shadow-sm disabled:opacity-50">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              <span>Submit Complaint →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="ext-citizen-form-slot" data-ext-slot="citizen-form" class="hidden space-y-3"></div>
+
+    <!-- STEP 2: EDITABLE CONFIRMATION CARD (Shown after Analyze) -->
+    <section id="confirmCard" class="hidden fade-in civic-card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-[16px] font-bold text-[#0f1f30]">Confirm Extracted Details</h3>
+          <p class="text-[12px] text-[#5f7185]">Review and edit before creating your official grievance ticket</p>
+        </div>
+        <span id="intakeSpeedBadge" class="tabular text-[12px] font-mono px-3 py-1 rounded-full bg-[#eef3f7] text-[#0f1f30] border border-[#dce5ee]"></span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-[13px]">
+        <label class="space-y-1 md:col-span-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#5f7185]">Normalized Complaint</span>
+          <input id="editNorm" type="text" class="w-full rounded-lg bg-[#fbfcfd] border border-[#cfdbe7] px-3.5 py-2 text-[#0f1f30] focus:outline-none focus:bg-white focus:border-[#1f6b56] focus:ring-2 focus:ring-[#1f6b56]/15" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#5f7185]">Zone / Taluka</span>
+          <input id="editTaluka" type="text" class="w-full rounded-lg bg-[#fbfcfd] border border-[#cfdbe7] px-3.5 py-2 text-[#0f1f30] focus:outline-none focus:bg-white focus:border-[#1f6b56]" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#5f7185]">Locality / Block</span>
+          <input id="editLocality" type="text" class="w-full rounded-lg bg-[#fbfcfd] border border-[#cfdbe7] px-3.5 py-2 text-[#0f1f30] focus:outline-none focus:bg-white focus:border-[#1f6b56]" />
+        </label>
+        <div class="space-y-1 md:col-span-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#5f7185]">Language &amp; Missing Info</span>
+          <div id="metaExtracted" class="rounded-lg bg-[#f4f7fa] border border-[#dce5ee] px-3.5 py-2 text-[#33465a]"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-1">
+        <button onclick="document.getElementById('confirmCard').classList.add('hidden')"
+          class="btn-tap px-4 py-2 rounded-full border border-[#cfdbe7] text-[13px] font-medium text-[#5f7185] hover:bg-[#f4f7fa]">
+          Cancel
+        </button>
+        <button id="btnSubmit" onclick="submitConfirmed()"
+          class="btn-tap px-5 py-2 rounded-full bg-[#0f1f30] hover:bg-[#18304a] text-white text-[13px] font-semibold shadow-sm disabled:opacity-50">
+          Confirm &amp; File Ticket
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3: SUBMISSION RESULT CARD -->
+    <section id="resultSection" class="hidden fade-in grid grid-cols-1 lg:grid-cols-5 gap-5">
+      <div class="lg:col-span-3 civic-card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="resId" class="font-mono text-[13px] font-bold text-[#0f1f30] bg-[#eef3f7] px-2.5 py-1 rounded-md border border-[#dce5ee]"></span>
+            <span id="resBadge" class="text-[11.5px] font-semibold px-3 py-1 rounded-full"></span>
+          </div>
+          <span id="resTimestamp" class="text-[11px] text-[#7a8da1] tabular"></span>
+        </div>
+
+        <div class="space-y-2">
+          <p id="resCatDept" class="text-[17px] font-bold tracking-[-0.015em] text-[#0f1f30]"></p>
+          <div id="resSignalPills" class="flex flex-wrap gap-1.5"></div>
+          <p id="resSummary" class="text-[12.5px] text-[#4b5d70]"></p>
+        </div>
+
+        <div class="rounded-xl bg-[#f4f7fa] border border-[#dce5ee] p-4 space-y-2.5">
+          <div class="flex justify-between text-[11px] font-semibold uppercase tracking-wider text-[#5f7185]">
+            <span>Top-2 Category Probabilities</span>
+            <span id="resConf" class="tabular text-[#0f1f30]"></span>
+          </div>
+          <div id="top2Bars" class="space-y-2.5"></div>
+        </div>
+
+        <div class="divide-y divide-[#eef3f7] text-[12.5px] text-[#33465a]">
+          <div class="py-1.5"><span class="text-[#5f7185] font-medium">Policy Gate:</span> <span id="resPolicy"></span></div>
+          <div class="py-1.5"><span class="text-[#5f7185] font-medium">RAG Precedents:</span> <span id="resPrec" class="font-mono"></span></div>
+          <div class="py-1.5"><span class="text-[#5f7185] font-medium">Duplicate Group:</span> <span id="resDup"></span></div>
+          <div class="py-1.5"><span class="text-[#5f7185] font-medium">SLA Risk:</span> <span id="resSla" class="tabular"></span></div>
+          <div class="py-1.5"><span class="text-[#5f7185] font-medium">Work Order:</span> <span id="resWebhook" class="font-mono text-[#1f6b56]"></span></div>
+          <div class="py-1.5"><span class="text-[#5f7185] font-medium">Langfuse Trace:</span> <span id="resTrace"></span></div>
+          <div class="py-1.5"><span class="text-[#5f7185] font-medium">Access Token:</span> <span id="resToken" class="font-mono font-semibold text-[#0f1f30] break-all"></span></div>
+        </div>
+
+        <div id="resReplyBox" class="hidden rounded-xl bg-[#e6f4ee] border border-[#1f6b56]/25 p-4 text-[13px] text-[#0f1f30] space-y-2.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#1f6b56]">Dispatched · Pending Citizen Confirmation</div>
+          <p id="resReply" class="leading-relaxed"></p>
+          <div class="flex gap-2 pt-1">
+            <button onclick="confirmResolution()" class="btn-tap px-3.5 py-1.5 rounded-full bg-[#1f6b56] hover:bg-[#195947] text-white text-[12px] font-semibold">Confirm Fixed</button>
+            <button onclick="disputeResolution()" class="btn-tap px-3.5 py-1.5 rounded-full bg-white border border-red-200 hover:bg-red-50 text-[#b42318] text-[12px] font-semibold">Dispute (Reopen)</button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#f4f7fa] border border-[#dce5ee] p-3.5 space-y-2">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#5f7185]">Complaint Audit Trail</div>
+          <div id="resAuditTrail" class="space-y-1.5 text-[11px] tabular"></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 civic-card p-6 flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div class="flex items-baseline justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#5f7185]">Processing Breakdown</span>
+            <span id="totalMsBadge" class="tabular font-mono text-[20px] font-bold text-[#0f1f30]"></span>
+          </div>
+          <div id="latencyBars" class="space-y-3.5"></div>
+        </div>
+
+        <div class="rounded-xl bg-[#f4f7fa] border border-[#dce5ee] p-3.5 text-[12px] text-[#33465a] space-y-1.5 tabular">
+          <div class="flex justify-between"><span class="text-[#5f7185]">Classifier</span><span id="latModel" class="font-mono font-medium text-[#0f1f30]"></span></div>
+          <div class="flex justify-between"><span class="text-[#5f7185]">Token Budget</span><span id="latTokens" class="font-mono text-[#0f1f30]"></span></div>
+          <div class="flex justify-between"><span class="text-[#5f7185]">Local RAG + Gate + DB</span><span id="latLocal" class="font-mono font-semibold text-[#1f6b56]"></span></div>
+          <div class="flex justify-between"><span class="text-[#5f7185]">SLA Target Date</span><span id="latDue" class="font-mono text-[#0f1f30]"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FULL-WIDTH TRACK YOUR COMPLAINT BAR -->
+    <section class="civic-card p-5 sm:p-6 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-8 space-y-3.5">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-full bg-[#0f1f30] text-white flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-[19px] font-bold tracking-[-0.015em] text-[#0f1f30]">Track Your Complaint</h2>
+              <p class="text-[12.5px] text-[#5f7185]">Enter your Ticket ID and Access Token to check the status.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-4 h-4 text-[#7a8da1] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5h14a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 000-4V7a2 2 0 012-2z"/></svg>
+              <input id="trackIdInput" type="text" placeholder="Ticket ID"
+                class="w-full rounded-lg bg-[#fbfcfd] border border-[#cfdbe7] pl-9 pr-3 py-2.5 text-[13px] font-mono text-[#0f1f30] focus:outline-none focus:bg-white focus:border-[#0f1f30]" />
+            </div>
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-4 h-4 text-[#7a8da1] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <input id="trackTokenInput" type="text" placeholder="Access Token"
+                class="w-full rounded-lg bg-[#fbfcfd] border border-[#cfdbe7] pl-9 pr-3 py-2.5 text-[13px] font-mono text-[#0f1f30] focus:outline-none focus:bg-white focus:border-[#0f1f30]" />
+            </div>
+            <button onclick="trackTicket()"
+              class="btn-tap inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#0f1f30] hover:bg-[#193049] text-white text-[13px] font-semibold whitespace-nowrap shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <span>Track Ticket</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 rounded-xl bg-[#e6f4ee] border border-[#1f6b56]/15 p-4 flex items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 text-[14px] font-bold text-[#1f6b56]">
+              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              Your privacy matters
+            </div>
+            <p class="text-[12px] text-[#285749] leading-snug">All personal information is screened and protected before processing.</p>
+          </div>
+          <svg class="w-11 h-11 text-[#1f6b56]/25 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zm3.707 6.763a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+        </div>
+      </div>
+
+      <div id="trackResult" class="hidden rounded-xl bg-[#f4f7fa] border border-[#dce5ee] p-4 text-[12.5px] space-y-2.5"></div>
+      <div id="ext-citizen-ticket-slot" data-ext-slot="citizen-ticket" class="hidden space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Municipal Footer -->
+  <footer class="border-t border-[#dce5ee] bg-white/80 backdrop-blur-md">
+    <div class="max-w-[1220px] mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#5f7185]">
+      <div class="flex items-center gap-3">
+        <span class="font-bold tracking-[0.06em] text-[#0f1f30]">AXIOM ZERO</span>
+        <span class="text-[#cbd5e1]">|</span>
+        <span class="italic">Smart Governance. A Better Tomorrow.</span>
+      </div>
+      <div class="flex items-center gap-3 tabular">
+        <span class="inline-flex items-center gap-1.5 font-medium text-[#0f1f30]">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <span id="statusText">Checking status…</span>
+        </span>
+        <span class="text-[#cbd5e1]">|</span>
+        <span id="lastUpdated">Demo Dataset</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 modal-scrim flex items-center justify-center p-4" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="civic-card max-w-md w-full p-6 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[16px] font-bold text-[#0f1f30]">How AXIOM ZERO Works</h3>
+        <button onclick="document.getElementById('helpModal').classList.add('hidden')" class="text-[#5f7185] hover:text-[#0f1f30] text-xl leading-none">×</button>
+      </div>
+      <ol class="list-decimal pl-5 space-y-1.5 text-[13px] text-[#33465a]">
+        <li>Submit your issue in Marathi, Hindi, Minglish, or English by text or voice note.</li>
+        <li>Review and edit the extracted summary and location before confirming.</li>
+        <li>Personal identifiers (names, phones, emails, Aadhaar, vehicle plates) are scrubbed automatically before downstream routing or tracing.</li>
+        <li>Save your <strong>Ticket ID</strong> and <strong>Access Token</strong> to track progress, confirm resolution, or dispute to reopen for an officer.</li>
+      </ol>
+      <div class="pt-2 flex justify-end">
+        <button onclick="document.getElementById('helpModal').classList.add('hidden')" class="px-4 py-1.5 rounded-lg bg-[#0f1f30] text-white text-[12px] font-semibold">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentDraft = null;
+    let currentTicketId = null;
+    let currentTicketToken = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    const ticketTokens = JSON.parse(localStorage.getItem('ticketTokens') || '{}');
+    window.ticketTokens = ticketTokens;
+    window.saveTicketToken = function (gid, token) {
+      if (!gid || !token) return;
+      ticketTokens[gid] = token;
+      localStorage.setItem('ticketTokens', JSON.stringify(ticketTokens));
+      currentTicketId = gid;
+      currentTicketToken = token;
+      const idInp = document.getElementById('trackIdInput');
+      const tokInp = document.getElementById('trackTokenInput');
+      if (idInp) idInp.value = gid;
+      if (tokInp) tokInp.value = token;
+    };
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[s]);
+    }
+    function safeHref(url) {
+      const u = String(url ?? '').trim();
+      return (u.startsWith('https://') || u.startsWith('http://')) ? esc(u) : '';
+    }
+
+    function updateCharCount() {
+      const len = document.getElementById('complaintInput').value.length;
+      document.getElementById('charCount').textContent = `${len} / 1000`;
+    }
+
+    function applyLanguagePlaceholder() {
+      const lang = document.getElementById('langHint').value;
+      const map = {
+        en: 'e.g. Street light not working on MG Road...',
+        mr: 'उदा. स्टेशन रोडजवळ पथदिवे तीन दिवसांपासून बंद आहेत...',
+        hi: 'उदा. मेरे मोहल्ले में चार दिन से कचरा गाड़ी नहीं आई है...',
+        mixed: 'e.g. Vazirabad madhe streetlights 3 divas pasun band ahet...',
+      };
+      document.getElementById('complaintInput').placeholder = map[lang] || map.en;
+    }
+
+    function startTicker(elId) {
+      const el = document.getElementById(elId);
+      const t0 = performance.now();
+      el.classList.remove('hidden');
+      const id = setInterval(() => {
+        el.textContent = `${Math.round(performance.now() - t0)} ms`;
+      }, 45);
+      return () => { clearInterval(id); el.classList.add('hidden'); };
+    }
+
+    async function initMeta() {
+      try {
+        const res = await fetch('/api/meta');
+        if (!res.ok) throw new Error('offline');
+        const m = await res.json();
+        document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-[#1f7a5c]';
+        document.getElementById('statusText').textContent = 'System Online';
+        document.getElementById('lastUpdated').textContent =
+          `${m.seeded.categories} categories · ${m.decision_backend.includes('laya-serve') ? 'GPU ready' : 'Fallback ready'}`;
+      } catch {
+        document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-amber-500';
+        document.getElementById('statusText').textContent = 'Connecting…';
+      }
+    }
+
+    async function runIntake(skipTranslation = false) {
+      const text = document.getElementById('complaintInput').value.trim();
+      if (!text) return;
+      const useIntake = !skipTranslation && document.getElementById('useIntake').checked;
+      let offerOriginal = false;
+      document.getElementById('btnParse').disabled = true;
+      const stopTick = startTicker('liveTimer');
+      try {
+        const res = await fetch('/api/intake', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, use_intake: useIntake }),
+        });
+        const data = await res.json();
+        offerOriginal = useIntake && res.status === 502;
+        if (!res.ok) throw new Error(data.error || 'Intake failed');
+        applyIntakeDraft(data);
+      } catch (err) {
+        if (!offerOriginal) alert(err.message);
+      } finally {
+        stopTick();
+        document.getElementById('btnParse').disabled = false;
+      }
+      if (offerOriginal && confirm('Translation is not available right now. Continue with your original text?')) {
+        await runIntake(true);
+      }
+    }
+
+    function applyIntakeDraft(data) {
+      currentDraft = {
+        ...data,
+        _orig_norm: (data.normalized_english || '').trim(),
+        _orig_taluka: (data.broad_location_taluka || '').trim(),
+        _orig_locality: (data.broad_location_locality || '').trim(),
+      };
+      document.getElementById('editNorm').value = data.normalized_english;
+      document.getElementById('editTaluka').value = data.broad_location_taluka || '';
+      document.getElementById('editLocality').value = data.broad_location_locality || '';
+      const missing = data.missing_details || [];
+      document.getElementById('metaExtracted').textContent =
+        `${data.language} · missing: ${missing.join(', ') || 'none'}`
+        + (missing.includes('translation') ? '. We could not translate this. Please check the text, or file it as written.' : '');
+      document.getElementById('intakeSpeedBadge').textContent =
+        `${Number(data.latency_ms).toFixed(1)} ms · ${data.model}`;
+      const card = document.getElementById('confirmCard');
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function toggleVoiceRecord() {
+      const btn = document.getElementById('btnRecord');
+      const lbl = document.getElementById('btnRecordLabel');
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        lbl.textContent = 'Record Voice';
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Browser microphone recording is unavailable; use Upload Audio instead.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          await sendAudioDraft(blob, 'voice-note.webm');
+        };
+        mediaRecorder.start();
+        lbl.textContent = 'Stop Recording';
+      } catch (err) {
+        alert('Microphone permission denied: ' + err.message);
+        btn.disabled = false;
+      }
+    }
+
+    async function uploadAudioFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      await sendAudioDraft(file, file.name);
+      event.target.value = '';
+    }
+
+    async function sendAudioDraft(blob, filename) {
+      document.getElementById('btnParse').disabled = true;
+      const stopTick = startTicker('liveTimer');
+      try {
+        const form = new FormData();
+        form.append('audio', blob, filename);
+        const res = await fetch('/api/intake/draft', { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Voice transcription failed');
+        document.getElementById('complaintInput').value = data.raw_text || data.normalized_english;
+        updateCharCount();
+        applyIntakeDraft(data);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        stopTick();
+        document.getElementById('btnParse').disabled = false;
+      }
+    }
+
+    async function submitConfirmed() {
+      if (!currentDraft) return;
+      document.getElementById('btnSubmit').disabled = true;
+      const stopTick = startTicker('liveTimer');
+      try {
+        const editedNorm = document.getElementById('editNorm').value.trim();
+        const editedTaluka = document.getElementById('editTaluka').value.trim();
+        const editedLocality = document.getElementById('editLocality').value.trim();
+        const origNorm = currentDraft._orig_norm ?? (currentDraft.normalized_english || '').trim();
+        const origTaluka = currentDraft._orig_taluka ?? (currentDraft.broad_location_taluka || '').trim();
+        const origLocality = currentDraft._orig_locality ?? (currentDraft.broad_location_locality || '').trim();
+        const textChanged = editedNorm !== origNorm;
+        const locChanged = editedTaluka !== origTaluka || editedLocality !== origLocality;
+        const draftEdited = textChanged || locChanged;
+        let aiSummary = currentDraft.ai_summary;
+        if (draftEdited) {
+          const areaBits = [editedLocality, editedTaluka].filter(p => p && !editedNorm.toLowerCase().includes(p.toLowerCase()));
+          aiSummary = areaBits.length ? `${editedNorm} (${areaBits.join(', ')})` : editedNorm;
+        }
+        const draftKey = 'axiom_e05_draft_v1';
+        let sharedDraft = null;
+        try { sharedDraft = JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch (_e) { sharedDraft = null; }
+        const sig = JSON.stringify([currentDraft.raw_text || '', editedNorm || '', editedTaluka || '', editedLocality || '']);
+        const samePayload = sharedDraft && sharedDraft.signature === sig && sharedDraft.idempotency_key;
+        const idemKey = samePayload
+          ? sharedDraft.idempotency_key
+          : 'idem-' + Math.random().toString(16).slice(2) + Date.now().toString(16);
+        const recoveryNonce = samePayload && sharedDraft.recovery_nonce
+          ? sharedDraft.recovery_nonce
+          : 'nonce-' + Math.random().toString(16).slice(2) + Date.now().toString(16);
+        const updatedShared = Object.assign({}, sharedDraft || {}, {
+          draft_id: (sharedDraft && sharedDraft.draft_id) || ('draft-' + Date.now().toString(16)),
+          idempotency_key: idemKey,
+          recovery_nonce: recoveryNonce,
+          signature: sig,
+          raw_text: currentDraft.raw_text || editedNorm,
+          normalized_english: editedNorm,
+          language: currentDraft.language || (document.getElementById('langHint') && document.getElementById('langHint').value) || 'en',
+          taluka: editedTaluka,
+          locality: editedLocality,
+          updated_at: new Date().toISOString(),
+        });
+        try { localStorage.setItem(draftKey, JSON.stringify(updatedShared)); } catch (_e) {}
+
+        const payload = {
+          raw_text: currentDraft.raw_text,
+          normalized_english: editedNorm,
+          original_normalized_english: origNorm,
+          language: currentDraft.language,
+          broad_location_taluka: editedTaluka,
+          original_broad_location_taluka: origTaluka,
+          broad_location_locality: editedLocality,
+          original_broad_location_locality: origLocality,
+          draft_edited: draftEdited,
+          ai_summary: aiSummary,
+          intake_model: currentDraft.model,
+          intake_ms: currentDraft.latency_ms,
+          recovery_nonce: recoveryNonce,
+        };
+        const res = await fetch('/api/grievances', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idemKey },
+          body: JSON.stringify(payload),
+        });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.error || 'Submission failed');
+        renderResult(out);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        stopTick();
+        document.getElementById('btnSubmit').disabled = false;
+      }
+    }
+
+    function renderResult(out) {
+      currentTicketId = out.grievance_id;
+      currentTicketToken = out.access_token || ticketTokens[out.grievance_id] || '';
+      if (out.access_token) {
+        ticketTokens[out.grievance_id] = out.access_token;
+        localStorage.setItem('ticketTokens', JSON.stringify(ticketTokens));
+      }
+      document.getElementById('trackIdInput').value = out.grievance_id;
+      document.getElementById('trackTokenInput').value = currentTicketToken;
+
+      const isAuto = out.decision === 'AUTO_RESOLVED';
+      document.getElementById('resId').textContent = out.grievance_id;
+      document.getElementById('resTimestamp').textContent = new Date().toLocaleTimeString();
+
+      const badge = document.getElementById('resBadge');
+      badge.textContent = `${out.status} · ${out.decision}`;
+      badge.className = isAuto
+        ? 'text-[11.5px] font-semibold px-3 py-1 rounded-full bg-[#e6f4ee] text-[#1f6b56] border border-[#1f6b56]/20'
+        : 'text-[11.5px] font-semibold px-3 py-1 rounded-full bg-[#fde8e8] text-[#b42318] border border-red-200';
+
+      document.getElementById('resConf').textContent = (out.signals && out.signals.confidence != null) ? `Confidence: ${(out.signals.confidence * 100).toFixed(1)}%` : 'Queued for manual triage';
+      document.getElementById('resCatDept').textContent =
+        (out.category && out.department)
+          ? `${out.category.category_id} (${out.category.subcategory}) → ${out.department.department_id} (${out.department.department_name})`
+          : 'Pending manual officer classification';
+
+      const sig = out.signals || {};
+      document.getElementById('resSignalPills').innerHTML = `
+        <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#eef3f7] text-[#33465a]">Priority: ${esc(out.priority || sig.priority || 'MEDIUM')}</span>
+        ${sig.sentiment ? `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#eef3f7] text-[#0f1f30]">Mood: ${esc(sig.sentiment)}</span>` : ''}
+        ${sig.urgency ? `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#eef3f7] text-[#33465a]">Urgency: ${esc(sig.urgency)}</span>` : ''}
+        ${sig.affected_scope ? `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#eef3f7] text-[#33465a]">Scope: ${esc(sig.affected_scope)}</span>` : ''}
+      `;
+      document.getElementById('resSummary').textContent = out.ai_summary || '';
+      renderAuditTrail(out.audit_logs || []);
+
+      const top2 = sig.top2 || [];
+      document.getElementById('top2Bars').innerHTML = top2.length
+        ? top2.map(c => {
+          const pct = Math.max(2, Math.round(c.prob * 100));
+          const col = c.sensitive ? 'bg-[#b42318]' : 'bg-[#1f6b56]';
+          return `<div class="space-y-1">
+            <div class="flex justify-between text-[12px] font-mono tabular">
+              <span>${esc(c.category_id)} ${c.sensitive ? '(sensitive)' : ''}</span>
+              <span>${(c.prob * 100).toFixed(1)}%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-200/80 overflow-hidden">
+              <div class="h-full ${col} bar-fill" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+        }).join('')
+        : '<div class="text-[12px] text-[#7a8da1]">Internal classification details are visible in the Operations Console.</div>';
+
+      document.getElementById('resPolicy').textContent = (out.policy_reasons || []).join(' | ') || 'Policy gate evaluated (details visible to officers).';
+      document.getElementById('resPrec').textContent =
+        typeof out.grounding_count === 'number'
+          ? (out.grounding_count > 0 ? `${out.grounding_count} similar previously resolved complaint(s) reviewed` : 'None')
+          : ((out.precedents || []).map(p => `${p.grievance_id} (${p.similarity})`).join(', ') || 'None');
+      document.getElementById('resDup').textContent = out.duplicate_detected
+        ? 'Possible duplicate detected — queued for officer review'
+        : (out.duplicate ? `${out.duplicate.matched_id} → Group ${out.duplicate.group_id} (SUGGESTED — pending officer approval)` : 'None');
+      document.getElementById('resSla').textContent = out.sla && out.sla.risk_tier
+        ? `${out.sla.risk_tier} — ${out.sla.reason}`
+        : `Target due date: ${out.due_date || (out.sla && out.sla.due_date) || '—'}`;
+      document.getElementById('resWebhook').textContent = out.work_order
+        ? `${out.work_order.work_order_id} → ${out.work_order.mock_webhook_id}`
+        : 'Dispatched to department queue';
+      document.getElementById('resToken').textContent = currentTicketToken || '(not returned)';
+
+      const traceEl = document.getElementById('resTrace');
+      const safeTrace = safeHref(out.langfuse_trace_url);
+      traceEl.innerHTML = safeTrace
+        ? `<a href="${safeTrace}" target="_blank" rel="noopener noreferrer" class="text-[#1f6b56] underline font-mono break-all">${esc(out.langfuse_trace_url)}</a>`
+        : 'Internal trace (visible in Operations Console)';
+
+      const replyBox = document.getElementById('resReplyBox');
+      if (out.resolution_text) {
+        document.getElementById('resReply').textContent = out.resolution_text;
+        replyBox.classList.remove('hidden');
+      } else {
+        replyBox.classList.add('hidden');
+      }
+
+      const t = out.timings || { total_ms: 0, intake_ms: 0, decision1_ms: 0, post_ms: 0, db_ms: 0, decision_model: '—' };
+      document.getElementById('totalMsBadge').textContent = `${Number(t.total_ms || 0).toFixed(1)} ms`;
+      document.getElementById('latModel').textContent = t.decision_model || '—';
+      document.getElementById('latTokens').textContent = `${t.input_tokens ?? '-'} in · 0 out`;
+      document.getElementById('latLocal').textContent = `${(Number(t.post_ms || 0) + Number(t.db_ms || 0)).toFixed(1)} ms`;
+      document.getElementById('latDue').textContent = out.due_date || (out.sla && out.sla.due_date) || '—';
+
+      const maxT = Math.max(Number(t.total_ms || 0), 1);
+      const stages = [
+        { label: '1. Multilingual Intake', ms: Number(t.intake_ms || 0), col: 'bg-[#c26d09]' },
+        { label: '2. System One (S1)', ms: Number(t.decision1_ms || 0), col: 'bg-[#3b6ea5]' },
+        { label: '3. RAG + Policy Gate', ms: Number(t.post_ms || 0), col: 'bg-[#1f6b56]' },
+        { label: '4. SQLite + Work Order', ms: Number(t.db_ms || 0), col: 'bg-[#0f1f30]' },
+      ];
+      document.getElementById('latencyBars').innerHTML = stages.map(s => {
+        const w = Math.max(1.5, Math.round((s.ms / maxT) * 100));
+        return `<div class="space-y-1">
+          <div class="flex justify-between text-[12px] tabular">
+            <span class="text-[#5f7185]">${s.label}</span>
+            <span class="font-mono font-semibold text-[#0f1f30]">${s.ms.toFixed(1)} ms</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-slate-200/80 overflow-hidden">
+            <div class="h-full ${s.col} bar-fill" style="width:${w}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('confirmCard').classList.add('hidden');
+      const sec = document.getElementById('resultSection');
+      sec.classList.remove('hidden');
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (window.AxiomExt) {
+        window.AxiomExt.renderSlot('citizen-ticket', {
+          ticketId: out.grievance_id,
+          ticketToken: currentTicketToken,
+          headers: () => (currentTicketToken ? { 'X-Ticket-Token': currentTicketToken } : {}),
+          refresh: () => trackTicket(),
+        });
+      }
+    }
+
+    function renderAuditTrail(logs) {
+      document.getElementById('resAuditTrail').innerHTML = logs.map(a => `
+        <div class="rounded-lg bg-white border border-[#dce5ee] px-3 py-2 space-y-0.5">
+          <div class="flex justify-between font-mono">
+            <span class="font-semibold text-[#0f1f30]">${esc(a.actor)} · ${esc(a.action)}</span>
+            <span class="text-[#7a8da1]">${esc(a.timestamp || '')}</span>
+          </div>
+          <div class="text-[#5f7185]">${esc(a.model || 'human')}${a.confidence != null ? ' · conf ' + Number(a.confidence).toFixed(2) : ''}${a.latency_ms != null ? ' · ' + Number(a.latency_ms).toFixed(1) + ' ms' : ''}</div>
+          <div class="text-[#33465a] break-words">${esc(a.reasoning)}</div>
+        </div>
+      `).join('') || '<div class="text-[#7a8da1]">No audit entries yet.</div>';
+    }
+
+    async function confirmResolution(ticketId = null, ticketTok = null) {
+      const id = ticketId || currentTicketId;
+      const tok = ticketTok || currentTicketToken || ticketTokens[id] || '';
+      if (!id) return;
+      const res = await fetch(`/api/grievances/${encodeURIComponent(id)}/confirm`, {
+        method: 'POST',
+        headers: tok ? { 'X-Ticket-Token': tok } : {},
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.error || 'Valid ticket access token required.'); return; }
+      if (id === currentTicketId) {
+        document.getElementById('resBadge').textContent = `${data.status} · Confirmed`;
+        renderAuditTrail(data.audit_logs || []);
+      }
+      if (document.getElementById('trackIdInput').value.trim().toUpperCase() === id) trackTicket();
+    }
+
+    async function disputeResolution(ticketId = null, ticketTok = null) {
+      const id = ticketId || currentTicketId;
+      const tok = ticketTok || currentTicketToken || ticketTokens[id] || '';
+      if (!id) return;
+      const headers = { 'Content-Type': 'application/json' };
+      if (tok) headers['X-Ticket-Token'] = tok;
+      const res = await fetch(`/api/grievances/${encodeURIComponent(id)}/dispute`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ reason: 'Citizen reported issue still unresolved' }),
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.error || 'Valid ticket access token required.'); return; }
+      if (id === currentTicketId) {
+        const badge = document.getElementById('resBadge');
+        badge.textContent = `${data.status} · DISPUTED → HUMAN_REVIEW`;
+        badge.className = 'text-[11.5px] font-semibold px-3 py-1 rounded-full bg-[#fde8e8] text-[#b42318] border border-red-200';
+        renderAuditTrail(data.audit_logs || []);
+      }
+      if (document.getElementById('trackIdInput').value.trim().toUpperCase() === id) trackTicket();
+    }
+
+    async function trackTicket() {
+      const id = document.getElementById('trackIdInput').value.trim().toUpperCase();
+      const tok = document.getElementById('trackTokenInput').value.trim() || ticketTokens[id] || '';
+      const box = document.getElementById('trackResult');
+      if (!id) return;
+      const headers = tok ? { 'X-Ticket-Token': tok } : {};
+      const officerTok = sessionStorage.getItem('officerToken') || '';
+      if (officerTok) headers['X-Officer-Token'] = officerTok;
+      const res = await fetch(`/api/grievances/${encodeURIComponent(id)}`, { headers });
+      const data = await res.json();
+      box.classList.remove('hidden');
+      if (!res.ok) {
+        box.innerHTML = `<div class="text-[#b42318] font-medium">${esc(data.error || 'Ticket lookup failed.')}</div>`;
+        return;
+      }
+      const notifs = (data.notifications || []).map(n => `<li>${esc(n.message)}</li>`).join('') || '<li>No notifications yet.</li>';
+      const safeTrackTrace = safeHref(data.langfuse_trace_url);
+      const traceHtml = safeTrackTrace
+        ? `<a href="${safeTrackTrace}" target="_blank" rel="noopener noreferrer" class="text-[#1f6b56] underline font-mono break-all">${esc(data.langfuse_trace_url)}</a>`
+        : '—';
+      const queueLabel = data.review_queue ? ` (${esc(data.review_queue)})` : '';
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono font-bold text-[#0f1f30]">${esc(data.grievance_id)} · ${esc(data.status)}${queueLabel}</span>
+          <span class="text-[#5f7185] font-medium">${esc(data.department_name || 'Pending manual classification')}</span>
+        </div>
+        <p class="text-[#33465a]">${esc(data.masked_text || '')}</p>
+        ${data.resolution_text ? `<div class="rounded-lg bg-[#e6f4ee] border border-[#1f6b56]/25 p-3 text-[#0f1f30]">${esc(data.resolution_text)}</div>` : ''}
+        ${safeTrackTrace ? `<div class="text-[11px] text-[#5f7185]"><strong>Trace:</strong> ${traceHtml}</div>` : ''}
+        <div class="text-[11px] text-[#5f7185]"><strong>Updates:</strong><ul class="list-disc pl-4 mt-1 space-y-0.5">${notifs}</ul></div>
+        ${tok ? (() => {
+          const allowed = Array.isArray(data.allowed_citizen_transitions)
+            ? data.allowed_citizen_transitions
+            : ((data.status === 'Pending Citizen Confirmation' || data.status === 'Resolved')
+                ? ['Closed', 'In Progress']
+                : (data.status === 'Closed' ? ['In Progress'] : []));
+          const canConfirm = allowed.includes('Closed');
+          const canDispute = allowed.includes('In Progress');
+          if (!canConfirm && !canDispute) {
+            return `<div class="text-[11px] text-[#5f7185] pt-1">Under officer review — confirmation and dispute unlock once a resolution is submitted.</div>`;
+          }
+          return `<div class="flex gap-2 pt-1">
+            ${canConfirm ? `<button id="trackConfirmBtn" data-id="${esc(data.grievance_id)}" data-tok="${esc(tok)}" class="btn-tap px-3.5 py-1.5 rounded-full bg-[#1f6b56] text-white text-[11.5px] font-semibold">Confirm Fixed</button>` : ''}
+            ${canDispute ? `<button id="trackDisputeBtn" data-id="${esc(data.grievance_id)}" data-tok="${esc(tok)}" class="btn-tap px-3.5 py-1.5 rounded-full bg-white border border-red-200 text-[#b42318] text-[11.5px] font-semibold">Dispute (Reopen)</button>` : ''}
+          </div>`;
+        })() : ''}
+      `;
+      const cb = document.getElementById('trackConfirmBtn');
+      if (cb) cb.addEventListener('click', () => confirmResolution(cb.dataset.id, cb.dataset.tok));
+      const dbBtn = document.getElementById('trackDisputeBtn');
+      if (window.AxiomExt) {
+        window.AxiomExt.renderSlot('citizen-ticket', {
+          ticketId: data.grievance_id,
+          ticketToken: tok,
+          headers: () => headers,
+          refresh: () => trackTicket(),
+        });
+      }
+      if (dbBtn) dbBtn.addEventListener('click', () => disputeResolution(dbBtn.dataset.id, dbBtn.dataset.tok));
+    }
+
+    initMeta();
+  </script>
+  <script>window.AXIOM_EXT_FLAGS = {{ (extension_flags or {}) | tojson }};</script>
+  <script src="/static/extensions/loader.js"></script>
+  <script src="/static/extensions/intelligence.js"></script>
+  <script src="/static/extensions/governance.js"></script>
+  <script src="/static/extensions/operations.js"></script>
+  <script>
+    if (window.AxiomExt && typeof window.AxiomExt.renderSlot === "function") {
+      window.AxiomExt.renderSlot("citizen-form", {});
+    }
+  </script>
+  <script src="/static/js/citizen_video.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local secrets & SQLite DB
+.env
+*.db
+*.sqlite
+evidence_uploads/
+.serena/
+.pytest_cache/
+.codegraph/
+tests/.intake_cache.json

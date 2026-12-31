@@ -7,12 +7,8 @@ Hackathon submission package for **AXIOM ZERO** — a policy-gated, multilingual
 ```text
 AxiomZero/
 ├── 01_Source_Code/
-│   ├── Frontend/
-│   │   ├── Website/          # Citizen portal, Vaani live voice call (/call), and Officer Operations Console (/console)
-│   │   └── Application/      # Companion mobile application (Android / Expo)
-│   ├── Backend/              # Flask API, pure-Python policy gate, extensions (E01–E07), Vaani WebSocket bridge, RBAC auth
-│   ├── Database/             # Schema definitions, migrations, CSV seed packs, Qdrant/SQL vector helpers
-│   └── Other_Files/          # Scripts, tests, CI workflows, Docker & lockfiles
+│   ├── Website/                  # Web platform (Citizen portal, Vaani /call, Officer console /console, API & E01–E07)
+│   └── Application/              # Android / Capacitor mobile app (with native plugins & Vaani live call)
 ├── 02_Documentation/
 │   ├── README.md
 │   ├── Project_Overview.pdf

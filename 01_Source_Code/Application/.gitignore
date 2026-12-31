@@ -1,0 +1,32 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+
+# Environment & secrets
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Keystores & signing credentials
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# Android build artifacts & local SDK path
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+*.apk
+*.aab
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
