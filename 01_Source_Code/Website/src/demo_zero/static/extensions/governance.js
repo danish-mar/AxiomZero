@@ -301,12 +301,396 @@
       "</div>" +
       "</details>" +
       "</div>" +
+      "</div>" +
+      '<div class="rounded-xl border border-slate-200 bg-white p-4 space-y-4">' +
+      '<div class="flex flex-wrap items-center justify-between gap-2">' +
+      "<div>" +
+      '<div class="text-[13px] font-semibold text-slate-900">Historical Precedents &amp; RAG Memory (Zero Restart)</div>' +
+      '<div class="text-[12px] text-slate-500">Drop <span class="font-mono text-slate-700">mock_grievance_history.csv</span> to charge the vector core without overwriting your active policy. Existing live tickets stay untouched.</div>' +
+      "</div>" +
+      '<span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">Separate from policy</span>' +
+      "</div>" +
+      '<div class="d5-stage space-y-4">' +
+      '<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-0">' +
+      '<label data-d5-hist-drop class="d5-drop-card block text-slate-800 sm:w-64 shrink-0 m-0">' +
+      '<input data-d5-hist-file type="file" accept=".csv,text/csv" class="hidden" />' +
+      '<div class="flex items-center justify-between gap-1.5">' +
+      '<span data-d5-hist-title class="text-[12px] font-semibold tracking-tight truncate">mock_grievance_history.csv</span>' +
+      '<span data-d5-hist-badge class="text-[9.5px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">Drop</span>' +
+      "</div>" +
+      '<div data-d5-hist-meta class="mt-0.5 text-[11px] text-slate-500 truncate">Click or drop resolved history CSV</div>' +
+      "</label>" +
+      '<svg class="hidden sm:block w-20 h-6 shrink-0 pointer-events-none" viewBox="0 0 80 24" preserveAspectRatio="none">' +
+      '<path data-d5-hist-pipe class="d5-pipe" d="M 0 12 L 80 12" />' +
+      "</svg>" +
+      '<div data-d5-hist-core class="d5-brew-core text-center sm:w-[300px] sm:max-w-[300px] shrink-0" style="margin:0">' +
+      '<div data-d5-hist-liquid class="d5-liquid"></div>' +
+      '<div class="d5-bubbles">' +
+      '<span class="d5-bubble" style="left:16%;animation-delay:0s"></span>' +
+      '<span class="d5-bubble" style="left:38%;animation-delay:.3s"></span>' +
+      '<span class="d5-bubble" style="left:60%;animation-delay:.15s"></span>' +
+      '<span class="d5-bubble" style="left:82%;animation-delay:.45s"></span>' +
+      "</div>" +
+      '<div class="relative z-[2] space-y-0.5">' +
+      '<div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1f7a5c]">RAG · Vector Memory</div>' +
+      '<div data-d5-hist-stage class="text-[13px] font-semibold tracking-tight text-slate-900">Checking vector coverage…</div>' +
+      '<div data-d5-hist-sub class="text-[10.5px] font-mono text-slate-500">Insert precedents · embed vectors</div>' +
+      "</div>" +
+      "</div>" +
+      "</div>" +
+      '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">' +
+      '<div class="rounded-lg bg-white/80 border border-slate-200/80 px-3 py-1.5"><div class="text-[9.5px] uppercase tracking-wider text-slate-400 font-semibold">Coverage</div><div data-d5-hist-cov class="font-mono font-semibold text-slate-800">—</div></div>' +
+      '<div class="rounded-lg bg-white/80 border border-slate-200/80 px-3 py-1.5"><div class="text-[9.5px] uppercase tracking-wider text-slate-400 font-semibold">Speed</div><div data-d5-hist-speed class="font-mono font-semibold text-slate-800">—</div></div>' +
+      '<div class="rounded-lg bg-white/80 border border-slate-200/80 px-3 py-1.5"><div class="text-[9.5px] uppercase tracking-wider text-slate-400 font-semibold">Chunk</div><div data-d5-hist-chunk class="font-mono font-semibold text-slate-800">—</div></div>' +
+      '<div class="rounded-lg bg-white/80 border border-slate-200/80 px-3 py-1.5"><div class="text-[9.5px] uppercase tracking-wider text-slate-400 font-semibold">Rate Pace</div><div data-d5-hist-eta class="font-mono font-semibold text-slate-800">Ready</div></div>' +
+      "</div>" +
+      '<div class="space-y-1.5">' +
+      '<div class="flex items-center justify-between text-[11.5px]">' +
+      '<span data-d5-hist-status class="font-medium text-slate-600">Ready — drop mock_grievance_history.csv or backfill missing vectors</span>' +
+      '<span data-d5-hist-pct class="font-mono font-semibold text-[#1f7a5c] tabular">0%</span>' +
+      "</div>" +
+      '<div class="h-2 w-full rounded-full bg-slate-200/80 overflow-hidden"><div data-d5-hist-prog class="d5-prog-fill"></div></div>' +
+      "</div>" +
+      '<div data-d5-hist-term class="d5-term">' +
+      '<div class="flex items-center gap-1.5 mb-1.5 pb-1.5 border-b border-slate-100">' +
+      '<span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>' +
+      '<span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>' +
+      '<span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>' +
+      '<span class="ml-2 text-[10px] font-medium text-slate-400">Memory Activity</span>' +
+      "</div>" +
+      '<div class="text-slate-400">Ready for resolved historical precedents… (policy_cases.csv is rejected)</div>' +
+      "</div>" +
+      '<div class="flex flex-wrap items-center justify-between gap-2">' +
+      '<div class="flex flex-wrap items-center gap-2">' +
+      '<button type="button" data-d5-hist-import disabled class="rounded-full bg-[#1f7a5c] px-5 py-2 text-[12.5px] font-semibold text-white shadow-sm hover:bg-[#19664c] active:scale-[0.97] transition disabled:opacity-50 disabled:cursor-not-allowed">Import History &amp; Embed</button>' +
+      '<button type="button" data-d5-hist-backfill class="hidden rounded-full border border-emerald-300 bg-white px-4 py-2 text-[12px] font-semibold text-emerald-800 hover:bg-emerald-50 active:scale-[0.97] transition">Backfill Missing Vectors</button>' +
+      "</div>" +
+      '<span class="text-[11px] text-slate-500">Auto-chunks at 80 rows/min for Gemini Free Tier — active policy stays live.</span>' +
+      "</div>" +
+      "</div>" +
+      '<div data-d5-hist-msg class="hidden rounded-lg px-3 py-2 text-[12px]"></div>' +
+      "</div>" +
       "</div>";
 
     const refreshBtn = container.querySelector("[data-d5-refresh]");
     if (refreshBtn) {
       refreshBtn.addEventListener("click", function () {
         if (ctx && typeof ctx.refresh === "function") ctx.refresh();
+      });
+    }
+
+    // Standalone animated historical precedents importer (mock_grievance_history.csv)
+    const histDrop = container.querySelector("[data-d5-hist-drop]");
+    const histInput = container.querySelector("[data-d5-hist-file]");
+    const histTitle = container.querySelector("[data-d5-hist-title]");
+    const histMeta = container.querySelector("[data-d5-hist-meta]");
+    const histBadge = container.querySelector("[data-d5-hist-badge]");
+    const histPipe = container.querySelector("[data-d5-hist-pipe]");
+    const histCore = container.querySelector("[data-d5-hist-core]");
+    const histLiquid = container.querySelector("[data-d5-hist-liquid]");
+    const histStage = container.querySelector("[data-d5-hist-stage]");
+    const histSub = container.querySelector("[data-d5-hist-sub]");
+    const histCov = container.querySelector("[data-d5-hist-cov]");
+    const histSpeed = container.querySelector("[data-d5-hist-speed]");
+    const histChunk = container.querySelector("[data-d5-hist-chunk]");
+    const histEta = container.querySelector("[data-d5-hist-eta]");
+    const histStatus = container.querySelector("[data-d5-hist-status]");
+    const histPct = container.querySelector("[data-d5-hist-pct]");
+    const histProg = container.querySelector("[data-d5-hist-prog]");
+    const histTerm = container.querySelector("[data-d5-hist-term]");
+    const histImportBtn = container.querySelector("[data-d5-hist-import]");
+    const histBackfillBtn = container.querySelector("[data-d5-hist-backfill]");
+    const histMsg = container.querySelector("[data-d5-hist-msg]");
+    let pendingHistoryRows = null;
+    let pendingHistoryName = "";
+    let histPollTimer = null;
+    let lastLoggedChunk = 0;
+
+    const stopHistPoll = function () {
+      if (histPollTimer) {
+        clearInterval(histPollTimer);
+        histPollTimer = null;
+      }
+    };
+
+    const renderEmbedStatus = function (st) {
+      if (!st) return;
+      const total = Number(st.total_grievances || 0);
+      const emb = Number(st.embedded_active || 0);
+      const missing = Number(st.missing_active || 0);
+      const pct = total > 0 ? Math.min(100, Math.round((emb / total) * 100)) : 0;
+      const job = st.job || {};
+      const state = String(job.state || "idle");
+
+      if (histSub) histSub.textContent = String(st.model || "embedding model");
+      if (histCov) histCov.textContent = emb + " / " + total;
+      if (histSpeed) histSpeed.textContent = job.speed_vps ? job.speed_vps + " vec/s" : "—";
+      if (histChunk) histChunk.textContent = job.total_chunks ? job.chunk + " / " + job.total_chunks : "—";
+
+      if (histBackfillBtn) {
+        const showBackfill = missing > 0 && state !== "running" && state !== "waiting";
+        histBackfillBtn.classList.toggle("hidden", !showBackfill);
+        if (showBackfill) histBackfillBtn.textContent = "Backfill " + missing + " missing vectors";
+      }
+
+      if (state === "running" || state === "waiting") {
+        if (histCore) {
+          histCore.classList.remove("is-err");
+          histCore.classList.add("is-armed", "is-brewing");
+        }
+        if (histPipe) histPipe.className.baseVal = "d5-pipe is-ready";
+        if (histLiquid) histLiquid.classList.remove("is-err");
+        setHistProgress(
+          pct,
+          state === "waiting"
+            ? "Rate-limit pace: next 80-row chunk in " + (job.next_chunk_in_sec || 0) + "s…"
+            : "Embedding chunk " + (job.chunk || 0) + "/" + (job.total_chunks || 0) + " into " + st.model + "…",
+          emb + " / " + total + " indexed"
+        );
+        if (histEta) histEta.textContent = state === "waiting" ? "Next in " + (job.next_chunk_in_sec || 0) + "s" : "Embedding…";
+        if (job.chunk && job.chunk > lastLoggedChunk && state === "waiting") {
+          lastLoggedChunk = job.chunk;
+          logHistLine(
+            "✓ Chunk " + job.chunk + "/" + job.total_chunks + " saved (" + (job.speed_vps || 0) + " vec/s) · waiting " + (job.pace_seconds || 62) + "s",
+            "ok"
+          );
+        }
+        return true;
+      }
+
+      if (histCore) histCore.classList.remove("is-brewing");
+      if (state === "error") {
+        if (histCore) histCore.classList.add("is-err");
+        if (histLiquid) histLiquid.classList.add("is-err");
+        if (histPipe) histPipe.className.baseVal = "d5-pipe is-err";
+        if (histEta) histEta.textContent = "Paused";
+        setHistProgress(pct, job.last_error || "Backfill paused — click Backfill to resume", emb + " / " + total + " indexed");
+        logHistLine("✕ " + (job.last_error || "Backfill stopped"), "err");
+        stopHistPoll();
+        return false;
+      }
+
+      if (total > 0 && missing === 0) {
+        if (histPipe) histPipe.className.baseVal = "d5-pipe is-done";
+        if (histCore) histCore.classList.remove("is-err");
+        if (histLiquid) histLiquid.classList.remove("is-err");
+        if (histEta) histEta.textContent = "Complete";
+        setHistProgress(100, "All " + total + " grievances have live " + st.model + " vectors", total + " vectors live");
+      } else {
+        if (histEta) histEta.textContent = missing > 0 ? missing + " missing" : "Ready";
+        setHistProgress(
+          pct,
+          missing > 0
+            ? missing + " record(s) missing " + st.model + " vectors — click Backfill to finish"
+            : "Ready — drop mock_grievance_history.csv to arm the vector core",
+          total > 0 ? emb + " / " + total + " indexed" : "Waiting for history CSV"
+        );
+      }
+      stopHistPoll();
+      return false;
+    };
+
+    const pollEmbedStatus = async function () {
+      if (ctx && typeof ctx.isStale === "function" && ctx.isStale()) {
+        stopHistPoll();
+        return;
+      }
+      try {
+        const st = await Ext.api("/api/governance/embeddings/status", { headers: authHeaders() });
+        renderEmbedStatus(st);
+      } catch (_) {}
+    };
+
+    const startEmbedPoll = function () {
+      stopHistPoll();
+      histPollTimer = setInterval(pollEmbedStatus, 1500);
+    };
+
+    const triggerBackfill = async function () {
+      lastLoggedChunk = 0;
+      if (histMsg) histMsg.className = "hidden";
+      if (histBackfillBtn) histBackfillBtn.disabled = true;
+      try {
+        const st = await Ext.api("/api/governance/embeddings/backfill", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ chunk_size: 80 }),
+        });
+        logHistLine(
+          "→ Started paced backfill: " + (st.missing_active || 0) + " missing rows into " + st.model + " (80 rows/chunk)",
+          "info"
+        );
+        const active = renderEmbedStatus(st);
+        if (active) startEmbedPoll();
+      } catch (err) {
+        const m = err && err.message ? err.message : String(err);
+        showHistMsg(m, true);
+        logHistLine("✕ " + m, "err");
+      } finally {
+        if (histBackfillBtn) histBackfillBtn.disabled = false;
+      }
+    };
+
+    if (histBackfillBtn) {
+      histBackfillBtn.addEventListener("click", triggerBackfill);
+    }
+
+    // Load live embedding coverage immediately when Governance opens
+    Ext.api("/api/governance/embeddings/status", { headers: authHeaders() })
+      .then(function (st) {
+        const active = renderEmbedStatus(st);
+        if (active) startEmbedPoll();
+      })
+      .catch(function () {});
+
+    const setHistProgress = function (pct, statusText, stageText) {
+      if (histProg) histProg.style.width = pct + "%";
+      if (histLiquid) histLiquid.style.height = pct + "%";
+      if (histPct) histPct.textContent = pct + "%";
+      if (histStatus && statusText) histStatus.textContent = statusText;
+      if (histStage && stageText) histStage.textContent = stageText;
+    };
+
+    const logHistLine = function (text, tone) {
+      if (!histTerm) return;
+      const div = document.createElement("div");
+      div.className =
+        tone === "err"
+          ? "text-red-600 font-medium"
+          : tone === "ok"
+            ? "text-emerald-700 font-medium"
+            : "text-slate-600";
+      div.textContent = text;
+      histTerm.appendChild(div);
+      histTerm.scrollTop = histTerm.scrollHeight;
+    };
+
+    const showHistMsg = function (msg, isErr) {
+      if (!histMsg) return;
+      histMsg.textContent = msg;
+      histMsg.className = isErr
+        ? "rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700"
+        : "rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12px] text-emerald-700";
+    };
+
+    const loadHistoryFile = async function (file) {
+      if (!file) return;
+      if (histMsg) histMsg.className = "hidden";
+      if (histPipe) histPipe.className.baseVal = "d5-pipe";
+      if (histDrop) histDrop.classList.remove("is-ready", "is-err");
+      if (histCore) histCore.classList.remove("is-armed", "is-brewing", "is-err");
+      if (histLiquid) histLiquid.classList.remove("is-err");
+      try {
+        const text = await file.text();
+        const rows = parseCsvWithBom(text);
+        if (!rows.length) {
+          throw new Error("CSV file has no data rows.");
+        }
+        if ("test_id" in rows[0] && !("grievance_id" in rows[0]) && !("ticket_id" in rows[0])) {
+          throw new Error("This looks like policy_cases.csv (test suite), not mock_grievance_history.csv.");
+        }
+        pendingHistoryRows = rows;
+        pendingHistoryName = file.name || "mock_grievance_history.csv";
+        histTitle.textContent = pendingHistoryName;
+        histMeta.textContent = rows.length + " rows charged · ready to embed";
+        histBadge.textContent = "Ready";
+        histBadge.className = "text-[9.5px] font-semibold uppercase tracking-wider text-emerald-700 shrink-0";
+        if (histDrop) histDrop.classList.add("is-ready");
+        if (histPipe) histPipe.className.baseVal = "d5-pipe is-ready";
+        if (histCore) histCore.classList.add("is-armed");
+        setHistProgress(35, "History CSV charged — click Import History & Embed to index vectors", rows.length + " rows armed");
+        logHistLine("✓ Parsed " + pendingHistoryName + " (" + rows.length + " rows)", "ok");
+        histImportBtn.disabled = false;
+      } catch (err) {
+        const m = err && err.message ? err.message : String(err);
+        pendingHistoryRows = null;
+        histImportBtn.disabled = true;
+        histBadge.textContent = "Error";
+        histBadge.className = "text-[9.5px] font-semibold uppercase tracking-wider text-red-600 shrink-0";
+        if (histDrop) histDrop.classList.add("is-err");
+        if (histPipe) histPipe.className.baseVal = "d5-pipe is-err";
+        if (histCore) histCore.classList.add("is-err");
+        if (histLiquid) histLiquid.classList.add("is-err");
+        setHistProgress(20, m, "Invalid CSV rejected");
+        logHistLine("✕ " + m, "err");
+        showHistMsg(m, true);
+      }
+    };
+
+    if (histInput) {
+      histInput.addEventListener("change", function () {
+        if (histInput.files && histInput.files[0]) loadHistoryFile(histInput.files[0]);
+      });
+    }
+    if (histDrop) {
+      histDrop.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        histDrop.classList.add("is-drag");
+      });
+      histDrop.addEventListener("dragleave", function () {
+        histDrop.classList.remove("is-drag");
+      });
+      histDrop.addEventListener("drop", function (e) {
+        e.preventDefault();
+        histDrop.classList.remove("is-drag");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadHistoryFile(e.dataTransfer.files[0]);
+        }
+      });
+    }
+    if (histImportBtn) {
+      histImportBtn.addEventListener("click", async function () {
+        if (!pendingHistoryRows || !pendingHistoryRows.length) return;
+        const orig = histImportBtn.textContent;
+        histImportBtn.disabled = true;
+        histImportBtn.textContent = "Importing & embedding…";
+        if (histMsg) histMsg.className = "hidden";
+        if (histCore) {
+          histCore.classList.remove("is-err");
+          histCore.classList.add("is-armed", "is-brewing");
+        }
+        if (histLiquid) histLiquid.classList.remove("is-err");
+        setHistProgress(72, "Inserting precedents and building vector embeddings…", "Embedding in progress…");
+        logHistLine("→ Sending " + pendingHistoryRows.length + " rows to /api/governance/history/import…");
+        try {
+          const res = await Ext.api("/api/governance/history/import", {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({
+              history: pendingHistoryRows,
+              source_label: pendingHistoryName || "history-csv-upload",
+              skip_embed: true,
+            }),
+          });
+          logHistLine(
+            "✓ Imported " +
+              res.inserted +
+              " (" +
+              res.duplicates +
+              " existing kept, " +
+              res.skipped +
+              " skipped). Starting paced vector backfill…",
+            "ok"
+          );
+          pendingHistoryRows = null;
+          histBadge.textContent = "Queued";
+          if (histInput) histInput.value = "";
+          await triggerBackfill();
+        } catch (err) {
+          const m = err && err.message ? err.message : String(err);
+          if (histCore) {
+            histCore.classList.remove("is-brewing", "is-armed");
+            histCore.classList.add("is-err");
+          }
+          if (histLiquid) histLiquid.classList.add("is-err");
+          if (histPipe) histPipe.className.baseVal = "d5-pipe is-err";
+          setHistProgress(35, "Import failed — active policy untouched", "Import error");
+          logHistLine("✕ " + m, "err");
+          showHistMsg(m, true);
+          histImportBtn.disabled = false;
+        } finally {
+          histImportBtn.textContent = orig;
+        }
       });
     }
 

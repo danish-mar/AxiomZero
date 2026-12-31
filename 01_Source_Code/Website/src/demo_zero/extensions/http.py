@@ -445,6 +445,234 @@ def _register_e01_routes(bp: Blueprint) -> None:
             return jsonify({"error": str(exc)}), 404
         return jsonify(res)
 
+    def _embedding_status_payload(svc: Any, job_state: dict[str, Any] | None = None) -> dict[str, Any]:
+        model = str(svc.db.embedder.model_name)
+        total = int(svc.db.conn.execute("SELECT COUNT(*) FROM grievances").fetchone()[0])
+        embedded = int(
+            svc.db.conn.execute(
+                "SELECT COUNT(*) FROM grievance_embeddings WHERE model = ?",
+                (model,),
+            ).fetchone()[0]
+        )
+        return {
+            "model": model,
+            "total_grievances": total,
+            "embedded_active": embedded,
+            "missing_active": max(0, total - embedded),
+            "job": dict(job_state) if job_state else {"state": "idle"},
+        }
+
+    @bp.get("/embeddings/status")
+    def get_embeddings_status():
+        ctx = get_extension_context()
+        denied = ctx.require_officer()
+        if denied:
+            return denied
+        svc, err = _e01_service_or_err()
+        if err:
+            return err
+        job = current_app.extensions.get("axiom_embed_job")
+        return jsonify(_embedding_status_payload(svc, job))
+
+    @bp.post("/embeddings/backfill")
+    def start_embeddings_backfill():
+        import threading
+        import time as _time
+        from ..embeddings import pack_vector
+
+        ctx = get_extension_context()
+        denied = ctx.require_officer()
+        if denied:
+            return denied
+        svc, err = _e01_service_or_err()
+        if err:
+            return err
+        existing_job = current_app.extensions.get("axiom_embed_job")
+        if existing_job and existing_job.get("state") in {"running", "waiting"}:
+            return jsonify(_embedding_status_payload(svc, existing_job)), 202
+
+        body = request.get_json(silent=True) or {}
+        chunk_size = max(1, min(80, int(body.get("chunk_size") or 80)))
+        is_gemini = getattr(svc.db.embedder, "_backend", "") == "gemini"
+        pace_seconds = int(body.get("pace_seconds") if body.get("pace_seconds") is not None else (62 if is_gemini else 0))
+        model = str(svc.db.embedder.model_name)
+
+        missing_rows = svc.db.conn.execute(
+            """
+            SELECT g.grievance_id, g.category_id, g.sensitive, g.identity_hiding, g.data_origin,
+                   COALESCE(NULLIF(g.normalized_text, ''), g.raw_text) AS body
+            FROM grievances g
+            LEFT JOIN grievance_embeddings e
+              ON g.grievance_id = e.grievance_id AND e.model = ?
+            WHERE e.grievance_id IS NULL
+            ORDER BY g.grievance_id
+            """,
+            (model,),
+        ).fetchall()
+        total_missing = len(missing_rows)
+        if total_missing == 0:
+            done_job = {
+                "state": "done",
+                "model": model,
+                "done": 0,
+                "total": 0,
+                "chunk": 0,
+                "total_chunks": 0,
+                "speed_vps": 0.0,
+                "next_chunk_in_sec": 0,
+                "last_error": None,
+            }
+            current_app.extensions["axiom_embed_job"] = done_job
+            return jsonify(_embedding_status_payload(svc, done_job))
+
+        total_chunks = (total_missing + chunk_size - 1) // chunk_size
+        job_state: dict[str, Any] = {
+            "state": "running",
+            "model": model,
+            "done": 0,
+            "total": total_missing,
+            "chunk": 0,
+            "total_chunks": total_chunks,
+            "chunk_size": chunk_size,
+            "pace_seconds": pace_seconds,
+            "speed_vps": 0.0,
+            "next_chunk_in_sec": 0,
+            "last_error": None,
+            "started_at": _time.time(),
+            "last_chunk_model": model,
+        }
+        current_app.extensions["axiom_embed_job"] = job_state
+
+        def _worker() -> None:
+            from ..embeddings import pack_vector as _pack
+
+            t_start = _time.time()
+            try:
+                for ci, start in enumerate(range(0, total_missing, chunk_size), start=1):
+                    chunk_rows = missing_rows[start : start + chunk_size]
+                    chunk_texts = [str(r["body"] or "") for r in chunk_rows]
+                    job_state["state"] = "running"
+                    job_state["chunk"] = ci
+                    job_state["next_chunk_in_sec"] = 0
+                    c0 = _time.time()
+                    with ctx.lock:
+                        vecs, used_model = svc.db.embedder.embed_batch_with_model(chunk_texts)
+                        now_iso = svc.db._now().isoformat(timespec="seconds")
+                        svc.db.conn.executemany(
+                            "INSERT INTO grievance_embeddings (grievance_id, model, dim, vector_blob, updated_at) "
+                            "VALUES (?, ?, ?, ?, ?) "
+                            "ON CONFLICT (grievance_id, model) DO UPDATE SET dim = EXCLUDED.dim, "
+                            "vector_blob = EXCLUDED.vector_blob, updated_at = EXCLUDED.updated_at",
+                            [
+                                (r["grievance_id"], used_model, len(vec), _pack(vec), now_iso)
+                                for r, vec in zip(chunk_rows, vecs)
+                            ],
+                        )
+                        svc.db.conn.commit()
+                        if svc.db.vector_store is not None:
+                            try:
+                                svc.db.vector_store.upsert_points(
+                                    model=used_model,
+                                    items=[
+                                        (
+                                            str(r["grievance_id"]),
+                                            vec,
+                                            {
+                                                "category_id": str(r["category_id"]) if r["category_id"] is not None else "",
+                                                "sensitive": bool(r["sensitive"]),
+                                                "identity_hiding": bool(r["identity_hiding"]),
+                                                "data_origin": str(r["data_origin"]),
+                                            },
+                                        )
+                                        for r, vec in zip(chunk_rows, vecs)
+                                    ],
+                                )
+                            except Exception:
+                                pass
+                    elapsed = max(0.05, _time.time() - c0)
+                    job_state["last_chunk_model"] = used_model
+                    job_state["last_error"] = getattr(svc.db.embedder, "last_error", None)
+                    job_state["speed_vps"] = round(len(chunk_rows) / elapsed, 1)
+                    if used_model == model:
+                        job_state["done"] += len(chunk_rows)
+                    else:
+                        # Hit 429 fallback — stop pacing loop gracefully and report
+                        job_state["state"] = "error"
+                        job_state["last_error"] = (
+                            job_state["last_error"] or f"Fell back to {used_model}; retry in ~60s."
+                        )
+                        return
+
+                    if ci < total_chunks and pace_seconds > 0:
+                        job_state["state"] = "waiting"
+                        for rem in range(pace_seconds, 0, -1):
+                            job_state["next_chunk_in_sec"] = rem
+                            _time.sleep(1.0)
+                        job_state["next_chunk_in_sec"] = 0
+
+                job_state["state"] = "done"
+                job_state["elapsed_sec"] = round(_time.time() - t_start, 1)
+            except Exception as exc:
+                job_state["state"] = "error"
+                job_state["last_error"] = f"{type(exc).__name__}: {str(exc)[:180]}"
+
+        threading.Thread(target=_worker, daemon=True, name="axiom-embed-backfill").start()
+        return jsonify(_embedding_status_payload(svc, job_state)), 202
+
+    @bp.post("/history/import")
+    def import_history_csv():
+        ctx = get_extension_context()
+        denied = ctx.require_officer()
+        if denied:
+            return denied
+        svc, err = _e01_service_or_err()
+        if err:
+            return err
+        body = request.get_json(silent=True) or {}
+        rows = body.get("history")
+        if not isinstance(rows, list) or not rows:
+            return jsonify({"error": "Provide a non-empty 'history' array parsed from mock_grievance_history.csv."}), 400
+        # Guard against accidentally uploading policy_cases.csv (test_id / state / answers_json)
+        sample = rows[0] if isinstance(rows[0], dict) else {}
+        if "test_id" in sample and "grievance_id" not in sample and "ticket_id" not in sample:
+            return (
+                jsonify(
+                    {
+                        "error": (
+                            "This looks like policy_cases.csv (test evaluation cases), not mock_grievance_history.csv. "
+                            "Upload resolved historical precedent rows instead."
+                        )
+                    }
+                ),
+                400,
+            )
+        source_label = str(body.get("source_label") or "history-csv-upload").strip()
+        skip_embed = bool(body.get("skip_embed", False))
+        with ctx.lock:
+            stats = svc.db.import_history_rows(rows)
+            embeddings_indexed = 0 if skip_embed else svc.db.ensure_embeddings()
+            logged_ver = None
+            if hasattr(svc, "record_event_version"):
+                from datetime import datetime, timezone
+
+                stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+                logged_ver = svc.record_event_version(
+                    version_id=f"history-{stamp}",
+                    status="SUPERSEDED",
+                    source_label=source_label,
+                    summary={
+                        "event": "SEED",
+                        "departments": 0,
+                        "categories": 0,
+                        "history": int(stats["inserted"]),
+                        "duplicates": int(stats["duplicates"]),
+                        "skipped": int(stats["skipped"]),
+                        "embeddings_indexed": int(embeddings_indexed),
+                    },
+                    make_active=False,
+                )
+        return jsonify({**stats, "embeddings_indexed": int(embeddings_indexed), "version_event": logged_ver})
+
     @bp.get("/intake/schema")
     def get_intake_schema():
         svc, err = _e01_service_or_err()

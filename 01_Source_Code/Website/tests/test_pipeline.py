@@ -189,6 +189,15 @@ def test_pii_scrubbing_and_trace_masking() -> None:
     assert "प्रिया" not in dev_cleaned
     assert "9876543211" not in dev_cleaned
 
+    # Normal English phrases using address keywords without an identifier/digit must NOT trigger PII redaction
+    for benign in (
+        "I need information for my farm plot in Kinwat Town.",
+        "My house tap is leaking since yesterday.",
+        "The door is broken at the bus stand.",
+    ):
+        assert scrub_pii(benign) == benign
+    assert "[REDACTED_ADDRESS]" in scrub_pii("Issue at plot 45/A near gate.")
+
     masked_obj = mask_value(
         {
             "text": raw,

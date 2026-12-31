@@ -1155,6 +1155,110 @@ class GrievanceDB:
         self.conn.commit()
         return {"departments": len(depts), "categories": len(cats), "history": len(hist), "cached": 0}
 
+    def import_history_rows(self, rows: list[dict[str, Any]]) -> dict[str, int]:
+        """Insert historical precedent rows (SYNTHETIC_DEMO) without touching policy tables or live tickets."""
+        def _pick(row: dict[str, Any], *keys: str, default: str = "") -> str:
+            for k in keys:
+                if k in row and row[k] is not None:
+                    val = str(row[k]).strip()
+                    if val != "":
+                        return val
+            return default
+
+        def _detect_lang(text: str, explicit: str = "") -> str:
+            if explicit:
+                return explicit.lower()
+            if any("\u0900" <= ch <= "\u097f" for ch in text):
+                return "indic"
+            return "en"
+
+        valid_cats = {str(r[0]) for r in self.conn.execute("SELECT category_id FROM categories").fetchall()}
+        valid_depts = {str(r[0]) for r in self.conn.execute("SELECT department_id FROM departments").fetchall()}
+
+        valid_params: list[tuple[Any, ...]] = []
+        skipped = 0
+        for r in rows:
+            if not isinstance(r, dict):
+                skipped += 1
+                continue
+            gid = _pick(r, "grievance_id", "ticket_id", "id")
+            text = _pick(r, "complaint_text", "raw_text", "description", "text")
+            cat_id = _pick(r, "category_id", "cat_id")
+            dept_id = _pick(r, "department_id", "dept_id")
+            if not gid or not text:
+                skipped += 1
+                continue
+            if cat_id and valid_cats and cat_id not in valid_cats:
+                skipped += 1
+                continue
+            if dept_id and valid_depts and dept_id not in valid_depts:
+                skipped += 1
+                continue
+            try:
+                sla_val = max(1, int(_pick(r, "sla_days", "sla", default="3")))
+            except ValueError:
+                sla_val = 3
+            valid_params.append(
+                (
+                    gid,
+                    text,
+                    _pick(r, "normalized_text", "complaint_text", "raw_text", "description", "text"),
+                    _pick(r, "masked_text", "complaint_text", "raw_text", "description", "text"),
+                    _detect_lang(text, _pick(r, "language")),
+                    _pick(r, "intake_channel", default="SEED_HISTORY"),
+                    cat_id or None,
+                    dept_id or None,
+                    _pick(r, "broad_location_taluka", "taluka", "zone"),
+                    _pick(r, "broad_location_locality", "locality", "area", "ward"),
+                    _pick(r, "status", default="Resolved"),
+                    _pick(
+                        r,
+                        "review_queue",
+                        default="AUTO_RESOLVED" if parse_bool(_pick(r, "ai_auto_closed", default="False")) else "HUMAN_REVIEW",
+                    ),
+                    _pick(r, "priority", default="MEDIUM").upper(),
+                    sla_val,
+                    parse_bool(_pick(r, "sensitive", default="False")),
+                    parse_bool(_pick(r, "identity_hiding", "hide_identity", default="False")),
+                    _pick(r, "resolution_text", "resolution") or None,
+                    _pick(r, "resolution_actor", "actor") or None,
+                    parse_bool(_pick(r, "ai_auto_closed", default="False")),
+                    _pick(r, "citizen_feedback", "feedback") or None,
+                    _pick(r, "submission_date", "created_at"),
+                    _pick(r, "resolution_date", "closed_at") or None,
+                    normalize_utc_iso(_pick(r, "submitted_at", "submission_date", "created_at")),
+                    normalize_utc_iso(_pick(r, "resolved_at", "resolution_date", "closed_at") or None),
+                    _pick(r, "data_origin", default="SYNTHETIC_DEMO"),
+                )
+            )
+
+        before = int(self.conn.execute("SELECT COUNT(*) FROM grievances").fetchone()[0])
+        if valid_params:
+            self.conn.executemany(
+                """
+                INSERT INTO grievances (
+                    grievance_id, raw_text, normalized_text, masked_text, language,
+                    intake_channel, category_id, department_id, broad_location_taluka,
+                    broad_location_locality, status, review_queue, priority, sla_days,
+                    sensitive, identity_hiding, resolution_text, resolution_actor,
+                    ai_auto_closed, citizen_feedback, submission_date, resolution_date,
+                    submitted_at, resolved_at, data_origin
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (grievance_id) DO NOTHING
+                """,
+                valid_params,
+            )
+            self.conn.commit()
+        after = int(self.conn.execute("SELECT COUNT(*) FROM grievances").fetchone()[0])
+        inserted = max(0, after - before)
+        duplicates = max(0, len(valid_params) - inserted)
+        return {
+            "received": len(rows),
+            "inserted": inserted,
+            "duplicates": duplicates,
+            "skipped": skipped,
+        }
+
     def get_categories(self) -> list[dict[str, Any]]:
         rows = self.conn.execute("SELECT * FROM categories ORDER BY category_id").fetchall()
         return [dict(r) for r in rows]
@@ -1190,39 +1294,45 @@ class GrievanceDB:
         if not rows:
             return 0
         texts = [str(r["body"] or "") for r in rows]
-        vecs, used_model = self.embedder.embed_batch_with_model(texts)
         now_iso = self._now().isoformat(timespec="seconds")
-        self.conn.executemany(
-            "INSERT INTO grievance_embeddings (grievance_id, model, dim, vector_blob, updated_at) VALUES (?, ?, ?, ?, ?) "
-            "ON CONFLICT (grievance_id, model) DO UPDATE SET dim = EXCLUDED.dim, "
-            "vector_blob = EXCLUDED.vector_blob, updated_at = EXCLUDED.updated_at",
-            [
-                (r["grievance_id"], used_model, len(vec), pack_vector(vec), now_iso)
-                for r, vec in zip(rows, vecs)
-            ],
-        )
-        self.conn.commit()
-        if self.vector_store is not None:
-            try:
-                self.vector_store.upsert_points(
-                    model=used_model,
-                    items=[
-                        (
-                            str(r["grievance_id"]),
-                            vec,
-                            {
-                                "category_id": str(r["category_id"]) if r["category_id"] is not None else "",
-                                "sensitive": bool(r["sensitive"]),
-                                "identity_hiding": bool(r["identity_hiding"]),
-                                "data_origin": str(r["data_origin"]),
-                            },
-                        )
-                        for r, vec in zip(rows, vecs)
-                    ],
-                )
-            except Exception:
-                pass
-        return len(rows)
+        total_indexed = 0
+        chunk_size = 80
+        for start in range(0, len(rows), chunk_size):
+            chunk_rows = rows[start : start + chunk_size]
+            chunk_texts = texts[start : start + chunk_size]
+            vecs, used_model = self.embedder.embed_batch_with_model(chunk_texts)
+            self.conn.executemany(
+                "INSERT INTO grievance_embeddings (grievance_id, model, dim, vector_blob, updated_at) VALUES (?, ?, ?, ?, ?) "
+                "ON CONFLICT (grievance_id, model) DO UPDATE SET dim = EXCLUDED.dim, "
+                "vector_blob = EXCLUDED.vector_blob, updated_at = EXCLUDED.updated_at",
+                [
+                    (r["grievance_id"], used_model, len(vec), pack_vector(vec), now_iso)
+                    for r, vec in zip(chunk_rows, vecs)
+                ],
+            )
+            self.conn.commit()
+            if self.vector_store is not None:
+                try:
+                    self.vector_store.upsert_points(
+                        model=used_model,
+                        items=[
+                            (
+                                str(r["grievance_id"]),
+                                vec,
+                                {
+                                    "category_id": str(r["category_id"]) if r["category_id"] is not None else "",
+                                    "sensitive": bool(r["sensitive"]),
+                                    "identity_hiding": bool(r["identity_hiding"]),
+                                    "data_origin": str(r["data_origin"]),
+                                },
+                            )
+                            for r, vec in zip(chunk_rows, vecs)
+                        ],
+                    )
+                except Exception:
+                    pass
+            total_indexed += len(chunk_rows)
+        return total_indexed
 
     def _resolve_query_embedding(
         self,

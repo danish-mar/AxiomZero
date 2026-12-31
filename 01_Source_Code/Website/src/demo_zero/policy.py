@@ -14,7 +14,10 @@ AADHAAR_RE = re.compile(r"\b\d{4}[\s-]\d{4}[\s-]\d{4}\b")
 PAN_RE = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b")
 VEHICLE_RE = re.compile(r"\b[A-Z]{2}[\s-]?\d{1,2}[\s-]?[A-Z]{1,3}[\s-]?\d{4}\b", re.I)
 ADDRESS_RE = re.compile(
-    r"\b(?:house|flat|room|plot|door|apt)\s*(?:no\.?|number|#)?\s*[:\-]?\s*[A-Z0-9][A-Z0-9\-\/]*\b",
+    r"\b(?:house|flat|room|plot|door|apt)"
+    r"(?:\s*(?:no\.?|number|#)\s*[:\-]?\s*[A-Z0-9][A-Z0-9\-\/]*"
+    r"|\s*[:\-]\s*[A-Z0-9][A-Z0-9\-\/]*"
+    r"|\s+(?=[A-Z0-9\-\/]*\d)[A-Z0-9][A-Z0-9\-\/]*)\b",
     re.I,
 )
 NAME_INTRO_RE = re.compile(

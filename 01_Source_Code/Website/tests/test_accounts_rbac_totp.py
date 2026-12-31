@@ -32,6 +32,7 @@ def _has_csv_pack(csv_dir: Path) -> bool:
 def rbac_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     monkeypatch.setenv("OFFICER_API_TOKEN", "legacy-secret-token")
     monkeypatch.setenv("REQUIRE_TOTP", "true")
+    monkeypatch.setenv("AUTO_SEED_ON_START", "true")
     monkeypatch.setenv("ENABLE_EXT_01_LIVE_POLICY", "true")
     monkeypatch.setenv("BOOTSTRAP_ADMIN_USER", "rootadmin")
     monkeypatch.setenv("BOOTSTRAP_ADMIN_PASSWORD", "AdminPass!123")
@@ -313,3 +314,55 @@ def test_policy_versions_gitgraph_survives_clear_checkout_and_delete(rbac_app: d
     remaining_ids = [v["version_id"] for v in del_res.get_json()["versions"]]
     assert clear_ver not in remaining_ids
     assert seed_ver in remaining_ids
+
+
+def test_governance_history_import_rejects_policy_cases_and_embeds(rbac_app: dict[str, Any]) -> None:
+    client = rbac_app["client"]
+    assert client.post("/api/governance/history/import", json={"history": []}).status_code == 401
+    _login_with_totp_enroll(client, "rootadmin", "AdminPass!123")
+
+    # Rejects policy_cases.csv shape
+    bad = client.post(
+        "/api/governance/history/import",
+        json={
+            "history": [
+                {
+                    "test_id": "V4-00001",
+                    "state": "NEW",
+                    "category_id": "C001",
+                    "complaint_text": "Road surface damaged.",
+                }
+            ]
+        },
+    )
+    assert bad.status_code == 400
+    assert "policy_cases.csv" in bad.get_json()["error"]
+
+    # Accepts resolved history rows using active DB category/department IDs and embeds them
+    cats = client.get("/api/categories").get_json()["items"]
+    cat_id = cats[0]["category_id"]
+    dept_id = cats[0]["responsible_department_id"]
+    ok = client.post(
+        "/api/governance/history/import",
+        json={
+            "source_label": "mock_grievance_history.csv",
+            "history": [
+                {
+                    "grievance_id": "HIST-TEST-001",
+                    "category_id": cat_id,
+                    "department_id": dept_id,
+                    "broad_location_taluka": "Nanded",
+                    "broad_location_locality": "MG Road",
+                    "complaint_text": "Pothole repaired near MG Road crossing.",
+                    "status": "Resolved",
+                    "submission_date": "2026-12-01",
+                    "resolution_date": "2026-12-03",
+                }
+            ],
+        },
+    )
+    assert ok.status_code == 200, ok.get_data(as_text=True)
+    body = ok.get_json()
+    assert body["inserted"] == 1
+    assert body["embeddings_indexed"] >= 1
+    assert body["version_event"]["version_id"].startswith("history-")
