@@ -7,10 +7,11 @@ Follow these steps to run **AXIOM ZERO** locally for testing or demo playback.
 - **Optional:** PostgreSQL 17+ (`DATABASE_URL`) and Qdrant (`QDRANT_URL`) — defaults cleanly to offline SQLite if omitted.
 - **Optional:** Node.js 20+ (only needed for the companion mobile app under `01_Source_Code/Frontend/Application/`).
 
-## 1. Install Backend Dependencies
-From `01_Source_Code/Backend/` (or wherever `pyproject.toml` lives once populated):
+## 1. Install Website & API Dependencies
+From `01_Source_Code/Website/`:
 
 ```bash
+cd 01_Source_Code/Website
 uv sync
 # Optional PostgreSQL driver:
 uv sync --extra postgres
@@ -20,8 +21,42 @@ source .venv/bin/activate
 pip install -r ../../06_Setup_Instructions/Requirements.txt
 ```
 
-## 2. Configure Environment
-Copy `.env.example` to `.env` and fill in your own API keys and flags. See [`Environment_Configuration.md`](Environment_Configuration.md) for every variable.
+## 2. Create Your `.env` File (Required — Not Shipped in Repo)
+No real `.env` file is included in this repository for security reasons. Copy the template and add your own keys:
+
+```bash
+cp .env.example .env
+```
+
+Minimum recommended `.env` inside `01_Source_Code/Website/.env`:
+
+```env
+# Gemini API key (same key works for intake LLM, decisions, STT, and Vaani /call)
+GEMINI_API_KEY=your-gemini-api-key
+XKIRO_API_KEY=your-gemini-api-key
+XKIRO_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+XKIRO_MODEL=gemini-3.1-flash-lite
+
+# Simplest setup (no GPU required)
+DECISION_BACKEND=gemini
+EMBEDDING_MODEL=local
+
+# First Officer Console Admin account (choose a password with 8+ characters)
+BOOTSTRAP_ADMIN_USER=admin
+BOOTSTRAP_ADMIN_PASSWORD=choose-a-strong-password
+REQUIRE_TOTP=false
+
+# Enable all seven extensions (E01–E07)
+ENABLE_EXT_01_LIVE_POLICY=true
+ENABLE_EXT_02_PROMPT_INJECTION=true
+ENABLE_EXT_03_DEPT_DEPENDENCIES=true
+ENABLE_EXT_04_FIELD_VERIFICATION=true
+ENABLE_EXT_05_OFFLINE_RESILIENCE=true
+ENABLE_EXT_06_RECURRING_HOTSPOTS=true
+ENABLE_EXT_07_ESCALATION_LADDER=true
+```
+
+See [`Environment_Configuration.md`](Environment_Configuration.md) for every variable (including optional PostgreSQL, Qdrant, Langfuse, and Android app `.env` setup).
 
 ## 3. Start the Web & API Server
 ```bash

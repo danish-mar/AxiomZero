@@ -1,6 +1,11 @@
 # Environment Configuration
 
-Create a `.env` file in the backend root (never commit it to Git). All values below are safe placeholders.
+> **Important:** No `.env` file is committed to this repository for security reasons. Copy the provided `.env.example` files and fill in your own API keys before running either app.
+
+- **Website & API template:** `01_Source_Code/Website/.env.example` → copy to `01_Source_Code/Website/.env`
+- **Android / Mobile templates:** `01_Source_Code/Application/.env.example` → copy to `01_Source_Code/Application/.env` (and `.env.production.example` for release builds)
+
+All values below are safe placeholders.
 
 ## Core LLM & Voice
 | Variable | Purpose | Example / Default |
