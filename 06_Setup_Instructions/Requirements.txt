@@ -1,0 +1,22 @@
+# AXIOM ZERO — Python Requirements (Python >= 3.12)
+# Core dependencies (synced with pyproject.toml)
+flask>=3.1.3
+google-genai>=3.7.0
+imagehash>=4.3.2
+langfuse>=5.0.0
+openai>=3.63.0
+pillow>=11.0.0
+python-dotenv>=1.2.4
+rich>=15.0.0
+segno>=1.6.6
+
+# Optional: PostgreSQL backend
+psycopg[binary]>=3.2.0
+
+# Optional: Local System-One Router (laya-serve)
+# fastapi>=0.115,<0.135
+# laya[serve]>=0.5.12
+# torch>=2.6.0
+
+# Testing / dev
+pytest>=9.0.0
