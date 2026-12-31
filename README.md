@@ -15,8 +15,13 @@ AxiomZero/
 │   └── Other_Files/          # Scripts, tests, CI workflows, Docker & lockfiles
 ├── 02_Documentation/
 │   ├── README.md
-│   ├── Project_Overview.pdf          # (Add final PDF here)
-│   └── Architecture_Diagram.png      # (Add final diagram here)
+│   ├── Project_Overview.pdf
+│   └── Architecture_Diagram.png
+├── 03_Demo/
+│   └── Screenshots/              # Web, Vaani, Mobile App, Console & E01–E07 screenshots
+├── 04_Test_Cases/
+│   ├── Test_Cases.pdf
+│   └── Sample_Test_Data/         # City/college CSVs, V2–V4 policy updates, invalid packs & voice samples
 └── 06_Setup_Instructions/
     ├── Installation_Guide.md
     ├── Requirements.txt
@@ -25,6 +30,10 @@ AxiomZero/
 
 ## Quick Links
 - [Documentation Index](02_Documentation/README.md)
+- [Project Overview (PDF)](02_Documentation/Project_Overview.pdf)
+- [Demo Screenshots](03_Demo/Screenshots/README.md)
+- [Test Cases (PDF)](04_Test_Cases/Test_Cases.pdf)
+- [Sample Test Data](04_Test_Cases/Sample_Test_Data/README.md)
 - [Installation Guide](06_Setup_Instructions/Installation_Guide.md)
 - [Requirements](06_Setup_Instructions/Requirements.txt)
 - [Environment Configuration](06_Setup_Instructions/Environment_Configuration.md)

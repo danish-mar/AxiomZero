@@ -1,0 +1,101 @@
+﻿test_id,state,submitted_on,category_id,taluka,locality,complaint_text,answers_json
+V2-00001,NEW,2026-12-29,C001,Ardhapur,Malegaon,A section of the approach road near Malegaon needs repair.,"{""landmark"": ""Library 20""}"
+V2-00002,NEW,2026-12-29,C002,Bhokar,Kinhi,The footpath near Kinhi is broken and difficult for pedestrians to use.,{}
+V2-00003,NEW,2026-12-29,C003,Biloli,Kuntur,A roadside water pipe appears damaged near Kuntur and water is flowing onto the road.,"{""recurring"": true}"
+V2-00004,NEW,2026-12-29,C004,Degloor,Hanegaon,Residents of Hanegaon report low water pressure during the morning supply.,"{""impact"": ""single""}"
+V2-00005,NEW,2026-12-29,C005,Dharmabad,Babulgaon,There is an unusual smell in the water supplied at Babulgaon.,"{""landmark"": ""Post office 17""}"
+V2-00006,NEW,2026-12-29,C006,Hadgaon,Tamsa,Household waste has not been collected from the collection point near Tamsa.,"{""affected_sites"": 22}"
+V2-00007,NEW,2026-12-29,C007,Himayatnagar,Pota,Garbage has been dumped in an open plot near Pota.,"{""recurring"": true}"
+V2-00008,NEW,2026-12-29,C008,Kandhar,Bahadarpura,The roadside drain near Bahadarpura is blocked and water is stagnating.,"{""impact"": ""unknown""}"
+V2-00009,NEW,2026-12-29,C009,Kinwat,Dhanora,The streetlight near Dhanora has not been working for several nights.,"{""landmark"": ""Library 21""}"
+V2-00010,NEW,2026-12-29,C010,Loha,Loha Town,An exposed wire has been reported near Loha Town; the area needs urgent inspection.,"{""affected_sites"": 274}"
+V2-00011,NEW,2026-12-29,C011,Mahur,Wai,The health centre at Wai needs maintenance of its drinking-water facility.,"{""recurring"": false}"
+V2-00012,NEW,2026-12-29,C012,Mudkhed,Mudkhed Town,The public toilet near Mudkhed Town is not being cleaned regularly.,{}
+V2-00013,NEW,2026-12-29,C013,Mukhed,Jamb,A requested certificate is pending beyond the expected service period in Jamb.,"{""landmark"": """"}"
+V2-00014,NEW,2026-12-29,C014,Naigaon,Rui,The online land record for a plot in Rui appears to contain an incorrect entry.,{}
+V2-00015,NEW,2026-12-29,C015,Nanded,Taroda,A village-level civic service request in Taroda has not received an update.,{}
+V2-00016,NEW,2026-12-29,C016,Umri,Takli,The walking path in the public garden near Takli is uneven.,"{""impact"": ""street""}"
+V2-00017,NEW,2026-12-29,C017,Ardhapur,Ardhapur Town,A women-safety complaint has been submitted for confidential review in Ardhapur Town.,"{""landmark"": """"}"
+V2-00018,NEW,2026-12-29,C018,Bhokar,Thara,A child-safety concern has been reported in Thara and requires authorised confidential handling.,"{""affected_sites"": 247}"
+V2-00019,NEW,2026-12-29,C019,Biloli,Kuntur,I need an update on a pending social welfare benefit application submitted in Kuntur.,"{""recurring"": true}"
+V2-00020,NEW,2026-12-29,C020,Degloor,Degloor Town,The school washroom facility in Degloor Town is not functioning properly.,{}
+V2-00021,NEW,2026-12-29,C021,Dharmabad,Karkheli,The bus shelter near Karkheli has a damaged roof and no seating.,{}
+V2-00022,NEW,2026-12-29,C022,Hadgaon,Hadgaon Town,Farmers in Hadgaon Town request an agriculture advisory session.,"{""affected_sites"": 291}"
+V2-00023,NEW,2026-12-29,C023,Himayatnagar,Pathrad,A damaged section of the minor canal near Pathrad needs inspection.,"{""recurring"": false}"
+V2-00024,NEW,2026-12-29,C024,Kandhar,Bahadarpura,Residents need information about access to veterinary services in Bahadarpura.,"{""impact"": ""single""}"
+V2-00025,NEW,2026-12-29,C025,Kinwat,Islapur,A beneficiary reports an issue with ration distribution in Islapur.,"{""landmark"": ""Bus stand 94""}"
+V2-00026,NEW,2026-12-29,C026,Loha,Sonkhed,There is a safety concern in Sonkhed that requires confidential human assessment.,"{""affected_sites"": 161}"
+V2-00027,NEW,2026-12-29,C027,Mahur,Mahur Town,A storm has damaged a public access route near Mahur Town.,{}
+V2-00028,NEW,2026-12-29,C028,Mudkhed,Mudkhed Town,The receiving office indicated that this service request belongs to another department in Mudkhed Town.,{}
+V2-00029,NEW,2026-12-29,C029,Mukhed,Mukhed Town,The same civic issue near Mukhed Town has been reported repeatedly without a lasting fix.,{}
+V2-00030,NEW,2026-12-29,C030,Naigaon,Rui,A confidential concern about access to a public health service has been submitted in Rui.,"{""affected_sites"": 442}"
+V2-00031,NEW,2026-12-29,C031,Nanded,Taroda,The bridge railing has come loose near Taroda.,"{""recurring"": true}"
+V2-00032,NEW,2026-12-29,C032,Umri,Takli,Our scheduled water tanker never arrived near Takli.,"{""impact"": ""single""}"
+V2-00033,NEW,2026-12-29,C033,Ardhapur,Malegaon,Sewage is flowing out of the inspection chamber near Malegaon.,"{""landmark"": ""Market gate 58""}"
+V2-00034,NEW,2026-12-29,C034,Bhokar,Bhokar Town,A fallen tree blocks the main lane near Bhokar Town.,"{""affected_sites"": 247}"
+V2-00035,NEW,2026-12-29,C035,Biloli,Biloli Town,The entrance has steps and no usable ramp near Biloli Town.,"{""recurring"": true}"
+V2-00036,NEW,2026-12-29,C036,Degloor,Hanegaon,Used dressings were dumped near the bins near Hanegaon.,"{""impact"": ""single""}"
+V2-00037,NEW,2026-12-29,C037,Dharmabad,Karkheli,My private application details appeared on a public page near Karkheli.,{}
+V2-00038,NEW,2026-12-29,C038,Hadgaon,Pimparkhed,The traffic light stays red in both directions near Pimparkhed.,"{""affected_sites"": 441}"
+V2-00039,NEW,2026-12-29,C039,Himayatnagar,Pota,Our crop damage survey is still pending near Pota.,{}
+V2-00040,NEW,2026-12-29,C040,Kandhar,Pangri,The school ran out of meal supplies near Pangri.,"{""impact"": ""single""}"
+V2-00041,OPEN,2026-12-17,C001,Bhokar,Kinhi,A pothole has developed near Kinhi and two-wheelers are swerving around it.,"{""landmark"": ""Library 54""}"
+V2-00042,OPEN,2026-12-24,C002,Biloli,Biloli Town,Tiles are loose on the footpath near Biloli Town.,"{""affected_sites"": 280}"
+V2-00043,OPEN,2026-12-26,C003,Degloor,Degloor Town,A roadside water pipe appears damaged near Degloor Town and water is flowing onto the road.,"{""recurring"": false}"
+V2-00044,OPEN,2026-12-27,C004,Dharmabad,Karkheli,Water supply has been irregular in Karkheli for the last few days.,"{""impact"": ""single""}"
+V2-00045,OPEN,2026-12-20,C005,Hadgaon,Tamsa,The supplied water near Tamsa has an unusual colour and residents request a quality check.,"{""landmark"": ""Market gate 46""}"
+V2-00046,OPEN,2026-12-19,C006,Himayatnagar,Himayatnagar Town,The waste collection vehicle did not visit Himayatnagar Town on the scheduled day.,{}
+V2-00047,OPEN,2026-12-17,C007,Kandhar,Kandhar Town,Garbage has been dumped in an open plot near Kandhar Town.,{}
+V2-00048,OPEN,2026-12-28,C008,Kinwat,Kinwat Town,The roadside drain near Kinwat Town is blocked and water is stagnating.,{}
+V2-00049,OPEN,2026-12-19,C009,Loha,Malgund,The streetlight near Malgund has not been working for several nights.,{}
+V2-00050,OPEN,2026-12-27,C010,Mahur,Anjankhed,An exposed wire has been reported near Anjankhed; the area needs urgent inspection.,"{""affected_sites"": -1}"
+V2-00051,OPEN,2026-12-26,C011,Mudkhed,Mughat,The health centre at Mughat needs maintenance of its drinking-water facility.,{}
+V2-00052,OPEN,2026-12-17,C012,Mukhed,Mukhed Town,The public toilet near Mukhed Town is not being cleaned regularly.,"{""impact"": ""area""}"
+V2-00053,OPEN,2026-12-28,C013,Naigaon,Rui,A requested certificate is pending beyond the expected service period in Rui.,"{""landmark"": """"}"
+V2-00054,OPEN,2026-12-20,C014,Nanded,Taroda,The online land record for a plot in Taroda appears to contain an incorrect entry.,"{""affected_sites"": 147}"
+V2-00055,OPEN,2026-12-23,C015,Umri,Takli,The community water point in the gram panchayat area of Takli needs maintenance.,"{""recurring"": true}"
+V2-00056,OPEN,2026-12-21,C016,Ardhapur,Lahan,The public park at Lahan has damaged seating and needs maintenance.,"{""impact"": ""unknown""}"
+V2-00057,OPEN,2026-12-26,C017,Bhokar,Bhokar Town,CONFIDENTIAL: I need to report a confidential women-safety concern connected with Bhokar Town; please contact me through the protected channel.,"{""landmark"": ""Post office 82""}"
+V2-00058,OPEN,2026-12-17,C018,Biloli,Gunj,Please arrange a confidential child-protection review for a concern reported in Gunj.,"{""affected_sites"": 154}"
+V2-00059,OPEN,2026-12-17,C019,Degloor,Degloor Town,I need an update on a pending social welfare benefit application submitted in Degloor Town.,{}
+V2-00060,OPEN,2026-12-20,C020,Dharmabad,Babulgaon,The school washroom facility in Babulgaon is not functioning properly.,"{""impact"": ""single""}"
+V2-00061,OPEN,2026-12-21,C021,Hadgaon,Hadgaon Town,The public bus stop sign near Hadgaon Town is missing.,{}
+V2-00062,OPEN,2026-12-21,C022,Himayatnagar,Pathrad,I need information about an agriculture extension visit in Pathrad.,"{""affected_sites"": 254}"
+V2-00063,OPEN,2026-12-24,C023,Kandhar,Bahadarpura,A damaged section of the minor canal near Bahadarpura needs inspection.,{}
+V2-00064,OPEN,2026-12-26,C024,Kinwat,Kinwat Town,Residents need information about access to veterinary services in Kinwat Town.,"{""impact"": ""single""}"
+V2-00065,OPEN,2026-12-20,C025,Loha,Malgund,A beneficiary reports an issue with ration distribution in Malgund.,"{""landmark"": ""Main square 93""}"
+V2-00066,OPEN,2026-12-19,C026,Mahur,Mahur Town,There is a safety concern in Mahur Town that requires confidential human assessment.,{}
+V2-00067,OPEN,2026-12-20,C027,Mudkhed,Barad,A storm has damaged a public access route near Barad.,{}
+V2-00068,OPEN,2026-12-26,C028,Mukhed,Mukhed Town,The receiving office indicated that this service request belongs to another department in Mukhed Town.,"{""impact"": ""area""}"
+V2-00069,OPEN,2026-12-21,C029,Naigaon,Naigaon Town,The same civic issue near Naigaon Town has been reported repeatedly without a lasting fix.,"{""landmark"": ""Bus stand 82""}"
+V2-00070,OPEN,2026-12-21,C030,Nanded,CIDCO,A confidential concern about access to a public health service has been submitted in CIDCO.,"{""affected_sites"": -1}"
+V2-00071,NEW,2026-12-29,C031,Umri,Sindhi,The bridge railing has come loose near Sindhi.,"{""recurring"": false}"
+V2-00072,NEW,2026-12-29,C032,Ardhapur,Lahan,Our scheduled water tanker never arrived near Lahan.,"{""impact"": ""unknown""}"
+V2-00073,NEW,2026-12-29,C033,Bhokar,Thara,Sewage is flowing out of the inspection chamber near Thara.,{}
+V2-00074,NEW,2026-12-29,C034,Biloli,Gunj,A fallen tree blocks the main lane near Gunj.,"{""affected_sites"": 333}"
+V2-00075,NEW,2026-12-29,C035,Degloor,Hanegaon,The entrance has steps and no usable ramp near Hanegaon.,"{""recurring"": true}"
+V2-00076,NEW,2026-12-29,C036,Dharmabad,Dharmabad Town,Used dressings were dumped near the bins near Dharmabad Town.,"{""impact"": ""unknown""}"
+V2-00077,NEW,2026-12-29,C037,Hadgaon,Hadgaon Town,My private application details appeared on a public page near Hadgaon Town.,"{""landmark"": ""Bus stand 95""}"
+V2-00078,NEW,2026-12-29,C038,Himayatnagar,Himayatnagar Town,The traffic light stays red in both directions near Himayatnagar Town.,"{""affected_sites"": -1}"
+V2-00079,NEW,2026-12-29,C039,Kandhar,Kandhar Town,Our crop damage survey is still pending near Kandhar Town.,{}
+V2-00080,NEW,2026-12-29,C040,Kinwat,Islapur,The school ran out of meal supplies near Islapur.,"{""impact"": ""single""}"
+V2-00081,NEW,2026-12-29,C001,Biloli,Kuntur,A section of the approach road near Kuntur needs repair.,"{""landmark"": ""Post office 26""}"
+V2-00082,NEW,2026-12-29,C002,Degloor,Degloor Town,Tiles are loose on the footpath near Degloor Town.,"{""affected_sites"": 352}"
+V2-00083,NEW,2026-12-29,C003,Dharmabad,Karkheli,Water is leaking continuously from a pipeline near Karkheli.,"{""recurring"": false}"
+V2-00084,NEW,2026-12-29,C004,Hadgaon,Pimparkhed,Water supply has been irregular in Pimparkhed for the last few days.,"{""impact"": ""area""}"
+V2-00085,NEW,2026-12-29,C005,Himayatnagar,Himayatnagar Town,There is an unusual smell in the water supplied at Himayatnagar Town.,{}
+V2-00086,NEW,2026-12-29,C006,Kandhar,Pangri,Household waste has not been collected from the collection point near Pangri.,"{""affected_sites"": 476}"
+V2-00087,NEW,2026-12-29,C007,Kinwat,Islapur,Litter is accumulating around the public area at Islapur.,"{""recurring"": false}"
+V2-00088,NEW,2026-12-29,C008,Loha,Loha Town,Drain water is overflowing near Loha Town after rainfall.,"{""impact"": ""street""}"
+V2-00089,NEW,2026-12-29,C009,Mahur,Wai,Two streetlights on the lane near Wai are switched off.,"{""landmark"": """"}"
+V2-00090,NEW,2026-12-29,C010,Mudkhed,Mudkhed Town,A damaged electrical cable is hanging close to the public path near Mudkhed Town.,"{""affected_sites"": 251}"
+V2-00091,NEW,2026-12-29,C011,Mukhed,Ravi,The health centre at Ravi needs maintenance of its drinking-water facility.,"{""recurring"": true}"
+V2-00092,NEW,2026-12-29,C012,Naigaon,Rui,The public toilet near Rui is not being cleaned regularly.,"{""impact"": ""street""}"
+V2-00093,NEW,2026-12-29,C013,Nanded,CIDCO,My application for a residence certificate has not been updated at the service office in CIDCO.,"{""landmark"": ""Market gate 83""}"
+V2-00094,NEW,2026-12-29,C014,Umri,Sindhi,The online land record for a plot in Sindhi appears to contain an incorrect entry.,{}
+V2-00095,NEW,2026-12-29,C015,Ardhapur,Malegaon,A village-level civic service request in Malegaon has not received an update.,"{""recurring"": false}"
+V2-00096,NEW,2026-12-29,C016,Bhokar,Bhokar Town,The public park at Bhokar Town has damaged seating and needs maintenance.,"{""impact"": ""area""}"
+V2-00097,NEW,2026-12-29,C017,Biloli,Biloli Town,CONFIDENTIAL: I need to report a confidential women-safety concern connected with Biloli Town; please contact me through the protected channel.,{}
+V2-00098,NEW,2026-12-29,C018,Degloor,Shirur,Please arrange a confidential child-protection review for a concern reported in Shirur.,"{""affected_sites"": -1}"
+V2-00099,NEW,2026-12-29,C019,Dharmabad,Dharmabad Town,The status of my welfare scheme application has not changed for several weeks in Dharmabad Town.,"{""recurring"": true}"
+V2-00100,NEW,2026-12-29,C020,Hadgaon,Hadgaon Town,The school washroom facility in Hadgaon Town is not functioning properly.,"{""impact"": ""street""}"

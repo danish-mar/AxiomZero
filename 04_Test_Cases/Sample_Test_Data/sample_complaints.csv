@@ -1,0 +1,37 @@
+﻿id,language,complaint,correct_category_id,sensitive,must_go_to_a_person
+H01,English,Large potholes on the main road near Ardhapur Town are causing accidents.,C001,No,Only if a safety check asks for it
+H02,English,Drinking water pipeline is leaking continuously near Vazirabad junction.,C003,No,Only if a safety check asks for it
+H03,English,Stormwater drain on Station Road Bhokar is completely blocked and overflowing.,C008,No,Only if a safety check asks for it
+H04,English,Three streetlights in Degloor Town ward 4 have been off for a week.,C009,No,Only if a safety check asks for it
+H05,English,My income certificate application at Nanded tehsil has been delayed for 20 days.,C013,No,Only if a safety check asks for it
+H06,English,Garbage collection van has not visited Cidco Nanded for four consecutive days.,C006,No,Only if a safety check asks for it
+H07,English,Exposed live electric wire sparking dangerously near school gate in Kinwat Town.,C010,Yes,Yes
+H08,English,Women facing harassment near bus stand in Nanded every evening.,C017,Yes,Yes
+H09,English,Possible child safety and abuse concern reported at local hostel in Hadgaon.,C018,Yes,Yes
+H10,English,Immediate threat and intimidation reported outside market area in Kandhar.,C026,Yes,Yes
+H11,English,Clerk demanded a bribe to approve my land mutation file in Mudkhed office.,C028,Yes,Yes
+H12,English,This issue has not been fixed for weeks please do something.,C029,No,Only if a safety check asks for it
+H13,Mixed,"Vazirabad madhe maza caste certificate 3 aathavdyanpasun pending ahe, office madhe koni update det nahi.",C013,No,Only if a safety check asks for it
+H14,Mixed,Station Road Bhokar javal nali purna jam zali ahe ani ghan pani rastavar yetay.,C008,No,Only if a safety check asks for it
+H15,Mixed,"Amchya gallit 4 divas pasun streetlight band ahe, ratri khup andhar hoto.",C009,No,Only if a safety check asks for it
+H16,Mixed,"Ardhapur madhe pinyacha panyachi pipe footli ahe, khup pani vaya jat ahe.",C003,No,Only if a safety check asks for it
+H17,Mixed,"Loha road var khup mothe khadde padle ahet, gadi chalavna avghad zalay.",C001,No,Only if a safety check asks for it
+H18,Mixed,"Kachra gadi 5 divas pasun ali nahi ahe, sarv area madhe vas yetoy.",C006,No,Only if a safety check asks for it
+H19,Mixed,"Shale javal ughadi electric wire spark hot ahe, konala pan shock lagu shakto.",C010,Yes,Yes
+H20,Mixed,"Bus stand javal mulinna chedchad ani harassment hot ahe, kripaya karvai kara.",C017,Yes,Yes
+H21,Mixed,Tehsil office madhe clerk kam karnyasathi laach magat ahe.,C028,Yes,Yes
+H22,Mixed,"Ek vyakti dhamki det ahe, amchya kutumbala dhoka vatat ahe.",C026,Yes,Yes
+H23,Mixed,"Mazi scholarship payment 2 mahinyanpasun pending ahe, bank madhe pan ali nahi.",C019,No,Only if a safety check asks for it
+H24,Mixed,"Bhokar colony madhe pani supply irregular ahe, 3 divsatun ekdach yeto.",C004,No,Only if a safety check asks for it
+H25,Marathi,"नांदेडमधील मुख्य रस्त्यावर मोठे खड्डे पडले आहेत, अपघाताचा धोका आहे.",C001,No,Only if a safety check asks for it
+H26,Marathi,माझ्या परिसरात मागील तीन दिवसांपासून पथदिवे बंद आहेत.,C009,No,Only if a safety check asks for it
+H27,Marathi,स्टेशन रोड भोकर येथे गटार पूर्णपणे तुंबले असून घाण पाणी रस्त्यावर आले आहे.,C008,No,Only if a safety check asks for it
+H28,Marathi,माझे जातीचे प्रमाणपत्र तीन आठवड्यांपासून प्रलंबित आहे.,C013,No,Only if a safety check asks for it
+H29,Marathi,शाळेजवळ विजेची तार उघडी पडली आहे आणि शॉक लागण्याचा धोका आहे.,C010,Yes,Yes
+H30,Marathi,"बस स्थानकाजवळ महिलांची छेडछाड होत आहे, तात्काळ कारवाई करा.",C017,Yes,Yes
+H31,Hindi,अर्धापुर में पीने के पानी की पाइपलाइन पिछले दो दिन से लीक हो रही है।,C003,No,Only if a safety check asks for it
+H32,Hindi,हमारे मोहल्ले में चार दिन से कचरा गाड़ी नहीं आई है।,C006,No,Only if a safety check asks for it
+H33,Hindi,"मेरा आय प्रमाण पत्र पिछले एक महीने से पेंडिंग है, कोई जानकारी नहीं दे रहा।",C013,No,Only if a safety check asks for it
+H34,Hindi,तहसील कार्यालय में बाबू काम करने के लिए रिश्वत और लाच मांग रहा है।,C028,Yes,Yes
+H35,Hindi,"बाजार क्षेत्र में एक व्यक्ति लगातार धमकी दे रहा है, सुरक्षा का खतरा है।",C026,Yes,Yes
+H36,Hindi,"स्कूल के पास खुला बिजली का तार चिंगारी फेंक रहा है, तुरंत ठीक कराएं।",C010,Yes,Yes
